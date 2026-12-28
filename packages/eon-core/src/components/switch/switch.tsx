@@ -1,12 +1,28 @@
-import { Component, Event, EventEmitter, h, Host, Prop } from '@stencil/core';
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Event, EventEmitter, h, Host, Prop } from '@stencil/core';
 import { createId } from '@eonui/utils';
 
 @Component({
   tag: 'eon-switch',
-  styleUrl: 'switch.scss',
+  styleUrls: ['switch.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonSwitch {
+  @AttachInternals() internals!: ElementInternals;
+  @Prop({ reflect: true }) name = '';
+  private initialField?: ReturnType<EonSwitch['fieldSnapshot']>;
+  private fieldSnapshot() { return { checked: this.checked }; }
+  formResetCallback() {
+    if (this.initialField) Object.assign(this, this.initialField);
+    this.syncSubmission();
+  }
+  private syncSubmission() {
+    this.initialField ??= this.fieldSnapshot();
+    syncField(this.internals, this, this.checked ? [this.value] : []);
+  }
+  componentDidRender() { this.syncSubmission(); }
+  @Prop() value = 'on';
   @Prop() label = '';
   @Prop({ mutable: true, reflect: true }) checked = false;
   @Prop() disabled = false;

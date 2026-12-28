@@ -20,6 +20,7 @@
 | `label`              | `label`                 |             | `string`                               | `''`          |
 | `max`                | `max`                   |             | `string`                               | `''`          |
 | `min`                | `min`                   |             | `string`                               | `''`          |
+| `name`               | `name`                  |             | `string`                               | `''`          |
 | `nowButtonText`      | `now-button-text`       |             | `string`                               | `'Now'`       |
 | `openButtonText`     | `open-button-text`      |             | `string`                               | `'Open'`      |
 | `openOnFieldClick`   | `open-on-field-click`   |             | `boolean`                              | `false`       |

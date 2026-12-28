@@ -1,12 +1,28 @@
-import { Component, Event, EventEmitter, h, Host, Prop, State, Watch } from '@stencil/core';
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Event, EventEmitter, h, Host, Prop, State, Watch } from '@stencil/core';
 import { clamp, createId } from '@eonui/utils';
 
 @Component({
   tag: 'eon-number-box',
-  styleUrl: 'number-box.scss',
+  styleUrls: ['number-box.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonNumberBox {
+  @AttachInternals() internals!: ElementInternals;
+  @Prop({ reflect: true }) name = '';
+  @Prop() required = false;
+  private initialField?: ReturnType<EonNumberBox['fieldSnapshot']>;
+  private fieldSnapshot() { return { value: this.value }; }
+  formResetCallback() {
+    if (this.initialField) Object.assign(this, this.initialField);
+    this.syncSubmission();
+  }
+  private syncSubmission() {
+    this.initialField ??= this.fieldSnapshot();
+    syncField(this.internals, this, [this.value]);
+  }
+  componentDidRender() { this.syncSubmission(); }
   @Prop() label = '';
   @Prop({ mutable: true }) value: number | null = 0;
   @Prop() min = Number.NEGATIVE_INFINITY;
@@ -176,9 +192,10 @@ export class EonNumberBox {
   }
 
   private emitValue(nextValue: number | null) {
+    const changed = this.value !== nextValue;
     this.value = nextValue;
     this.inputValue = this.focused ? this.toEditableValue(nextValue) : this.toDisplayValue(nextValue);
-    this.eonChange.emit({ value: nextValue });
+    if (changed) this.eonChange.emit({ value: nextValue });
   }
 
   private updateValue(nextValue: number | null) {
@@ -215,7 +232,17 @@ export class EonNumberBox {
             <input
               id={this.inputId}
               part="control"
-              type="text"
+              type="text" role="spinbutton"
+              aria-valuenow={this.value ?? undefined}
+              aria-valuemin={Number.isFinite(this.normalizedMin)?this.normalizedMin:undefined}
+              aria-valuemax={Number.isFinite(this.normalizedMax)?this.normalizedMax:undefined}
+              onKeyDown={event=>{
+                if(this.disabled||this.readOnly)return;
+                const direction = event.key==='ArrowUp'?1:event.key==='ArrowDown'?-1:0;
+                if(!direction)return;
+                event.preventDefault();
+                this.updateValue(this.boundedValue+direction*this.normalizedStep*(event.shiftKey?10:1));
+              }}
               value={this.inputValue}
               inputMode={this.format === 'integer' ? 'numeric' : 'decimal'}
               placeholder={this.placeholder}

@@ -2,21 +2,23 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "composite": true,
-    "baseUrl": "../..",
+    "baseUrl": "./",
     "rootDir": "./src",
     "outDir": "./dist/types",
     "jsx": "react",
     "jsxFactory": "h",
     "jsxFragmentFactory": "Fragment",
-    "types": ["node", "@stencil/core"],
+    "types": ["node", "@stencil/core", "vitest/globals"],
     "strictPropertyInitialization": false,
     "paths": {
-      "@eonui/a11y": ["packages/a11y/dist/index"],
-      "@eonui/icons": ["packages/icons/dist/index"],
-      "@eonui/i18n": ["packages/i18n/dist/index"],
-      "@eonui/styles": ["packages/styles/dist/index"],
-      "@eonui/tokens": ["packages/tokens/dist/index"],
-      "@eonui/utils": ["packages/utils/dist/index"]
+      "@eonui/a11y": ["../../packages/a11y/dist/index"],
+      "@eonui/icons": ["../../packages/icons/dist/index"],
+      "@eonui/i18n": ["../../packages/i18n/dist/index"],
+      "@eonui/styles": ["../../packages/styles/dist/index"],
+      "@eonui/tokens": ["../../packages/tokens/dist/index"],
+      "@eonui/utils": ["../../packages/utils/dist/index"],
+      "@stencil/core": ["src/virtual-stencil-core.ts"],
+      "@stencil/core/testing": ["src/virtual-stencil-testing.ts"]
     }
   },
   "references": [
@@ -27,5 +29,6 @@
     { "path": "../tokens" },
     { "path": "../utils" }
   ],
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
 }

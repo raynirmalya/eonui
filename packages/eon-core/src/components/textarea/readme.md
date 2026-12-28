@@ -16,6 +16,8 @@
 | `invalid`     | `invalid`     |             | `boolean`             | `false`     |
 | `label`       | `label`       |             | `string`              | `''`        |
 | `maxLength`   | `max-length`  |             | `number \| undefined` | `undefined` |
+| `maxRows`     | `max-rows`    |             | `number`              | `0`         |
+| `name`        | `name`        |             | `string`              | `''`        |
 | `placeholder` | `placeholder` |             | `string`              | `''`        |
 | `readOnly`    | `read-only`   |             | `boolean`             | `false`     |
 | `required`    | `required`    |             | `boolean`             | `false`     |

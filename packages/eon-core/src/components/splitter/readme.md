@@ -42,6 +42,14 @@ Type: `Promise<void>`
 
 
 
+## Slots
+
+| Slot      | Description |
+| --------- | ----------- |
+| `"end"`   |             |
+| `"start"` |             |
+
+
 ## Shadow Parts
 
 | Part         | Description |

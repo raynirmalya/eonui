@@ -28,6 +28,13 @@
 | `eonChange` |             | `CustomEvent<{ checked: boolean; value: string; }>` |
 
 
+## Slots
+
+| Slot | Description      |
+| ---- | ---------------- |
+|      | The default slot |
+
+
 ## Shadow Parts
 
 | Part          | Description |

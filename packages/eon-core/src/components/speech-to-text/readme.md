@@ -16,11 +16,15 @@
 | `continuous`         | `continuous`            |             | `boolean`                          | `false`                                                                |
 | `disabled`           | `disabled`              |             | `boolean`                          | `false`                                                                |
 | `displayMode`        | `display-mode`          |             | `"button" \| "extended" \| "icon"` | `'icon'`                                                               |
+| `errorText`          | `error-text`            |             | `string`                           | `''`                                                                   |
 | `hint`               | `hint`                  |             | `string`                           | `'Recognized text will appear here...'`                                |
 | `interimResults`     | `interim-results`       |             | `boolean`                          | `true`                                                                 |
+| `invalid`            | `invalid`               |             | `boolean`                          | `false`                                                                |
 | `label`              | `label`                 |             | `string`                           | `'Use voice recognition'`                                              |
 | `language`           | `language`              |             | `string`                           | `'en-US'`                                                              |
 | `maxLength`          | `max-length`            |             | `number`                           | `0`                                                                    |
+| `name`               | `name`                  |             | `string`                           | `''`                                                                   |
+| `required`           | `required`              |             | `boolean`                          | `false`                                                                |
 | `showClearButton`    | `show-clear-button`     |             | `boolean`                          | `true`                                                                 |
 | `showOptions`        | `show-options`          |             | `boolean`                          | `false`                                                                |
 | `showTranscript`     | `show-transcript`       |             | `boolean`                          | `true`                                                                 |

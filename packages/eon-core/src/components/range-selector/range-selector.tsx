@@ -1,4 +1,5 @@
-import { Component, Element, Event, EventEmitter, Prop, State, h, Host } from '@stencil/core';
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Element, Event, EventEmitter, Prop, State, h, Host } from '@stencil/core';
 import { clamp } from '@eonui/utils';
 
 interface RangeSelectorTick {
@@ -33,10 +34,27 @@ function parseTicks(value: string, min: number, max: number, format: 'number' | 
 
 @Component({
   tag: 'eon-range-selector',
-  styleUrl: 'range-selector.scss',
+  styleUrls: ['range-selector.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonRangeSelector {
+  @AttachInternals() internals!: ElementInternals;
+  @Prop({ reflect: true }) name = '';
+  @Prop() required = false;
+  @Prop() invalid = false;
+  @Prop() errorText = '';
+  private initialField?: ReturnType<EonRangeSelector['fieldSnapshot']>;
+  private fieldSnapshot() { return { start: this.start, end: this.end }; }
+  formResetCallback() {
+    if (this.initialField) Object.assign(this, this.initialField);
+    this.syncSubmission();
+  }
+  private syncSubmission() {
+    this.initialField ??= this.fieldSnapshot();
+    syncField(this.internals, this, [this.start, this.end], this.start > this.end ? 'Check the range order.' : '');
+  }
+  componentDidRender() { this.syncSubmission(); }
   @Element() host!: HTMLElement;
   @Prop() heading = 'Select range';
   @Prop({ mutable: true }) start = 40000;
@@ -64,6 +82,7 @@ export class EonRangeSelector {
   }
 
   private valueToPercent(value: number): number {
+    if (this.max <= this.min) return 0;
     return ((value - this.min) / (this.max - this.min)) * 100;
   }
 
@@ -75,7 +94,8 @@ export class EonRangeSelector {
 
     const ratio = clamp((clientX - rect.left) / rect.width, 0, 1);
     const raw = this.min + ratio * (this.max - this.min);
-    return Math.round(raw / this.step) * this.step;
+    const step = this.step > 0 ? this.step : 1;
+    return this.min + Math.round((raw - this.min) / step) * step;
   }
 
   private formatValue(value: number): string {
@@ -88,27 +108,11 @@ export class EonRangeSelector {
   private commit(nextStart: number, nextEnd: number) {
     const minGap = Math.max(0, this.minRange);
     const maxGap = Math.max(0, this.maxRange);
-    let resolvedStart = Math.min(nextStart, nextEnd);
-    let resolvedEnd = Math.max(nextStart, nextEnd);
-
-    if (resolvedEnd - resolvedStart < minGap) {
-      if (this.activeHandle === 'start') {
-        resolvedStart = resolvedEnd - minGap;
-      } else {
-        resolvedEnd = resolvedStart + minGap;
-      }
+    if (this.activeHandle === 'start') {
+      this.start = clamp(nextStart, maxGap ? Math.max(this.min, this.end-maxGap) : this.min, this.end-minGap);
+    } else {
+      this.end = clamp(nextEnd, this.start+minGap, maxGap ? Math.min(this.max,this.start+maxGap) : this.max);
     }
-
-    if (maxGap && resolvedEnd - resolvedStart > maxGap) {
-      if (this.activeHandle === 'start') {
-        resolvedStart = resolvedEnd - maxGap;
-      } else {
-        resolvedEnd = resolvedStart + maxGap;
-      }
-    }
-
-    this.start = clamp(resolvedStart, this.min, this.max);
-    this.end = clamp(resolvedEnd, this.min, this.max);
     this.eonChange.emit({ start: this.start, end: this.end });
   }
 
@@ -154,6 +158,19 @@ export class EonRangeSelector {
     this.activeHandle = '';
   }
 
+  disconnectedCallback() { this.stopDragging(); }
+
+  private handleKey(event: KeyboardEvent, handle: 'start'|'end') {
+    const step = this.step > 0 ? this.step : 1;
+    const delta: Record<string,number> = {
+      ArrowLeft:-step, ArrowDown:-step, ArrowRight:step, ArrowUp:step,
+      PageDown:-step*10, PageUp:step*10, Home:this.min-this[handle], End:this.max-this[handle]
+    };
+    if (!(event.key in delta)) return;
+    event.preventDefault();
+    this.nudge(handle,delta[event.key]);
+  }
+
   render() {
     return (
       <Host>
@@ -170,37 +187,29 @@ export class EonRangeSelector {
               <div class="selection" style={{ left: `${this.valueToPercent(this.start)}%`, width: `${this.valueToPercent(this.end) - this.valueToPercent(this.start)}%` }}></div>
               <button
                 type="button"
-                class="handle"
+                class={{handle:true,'near-start':this.valueToPercent(this.start)<13,'near-end':this.valueToPercent(this.start)>87}}
                 part="start-handle"
                 style={{ left: `${this.valueToPercent(this.start)}%` }}
-                aria-label="Range start"
+                role="slider" aria-label="Range start"
+                aria-valuenow={this.start} aria-valuetext={this.formatValue(this.start)}
+                aria-valuemin={this.min} aria-valuemax={this.end}
                 disabled={this.disabled}
                 onPointerDown={() => this.startDragging('start')}
-                onKeyDown={(event) => {
-                  if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
-                    this.nudge('start', -this.step);
-                  } else if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
-                    this.nudge('start', this.step);
-                  }
-                }}
+                onKeyDown={event=>this.handleKey(event,'start')}
               >
                 {this.showValueLabels ? <span>{this.formatValue(this.start)}</span> : null}
               </button>
               <button
                 type="button"
-                class="handle"
+                class={{handle:true,'near-start':this.valueToPercent(this.end)<13,'near-end':this.valueToPercent(this.end)>87}}
                 part="end-handle"
                 style={{ left: `${this.valueToPercent(this.end)}%` }}
-                aria-label="Range end"
+                role="slider" aria-label="Range end"
+                aria-valuenow={this.end} aria-valuetext={this.formatValue(this.end)}
+                aria-valuemin={this.start} aria-valuemax={this.max}
                 disabled={this.disabled}
                 onPointerDown={() => this.startDragging('end')}
-                onKeyDown={(event) => {
-                  if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
-                    this.nudge('end', -this.step);
-                  } else if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
-                    this.nudge('end', this.step);
-                  }
-                }}
+                onKeyDown={event=>this.handleKey(event,'end')}
               >
                 {this.showValueLabels ? <span>{this.formatValue(this.end)}</span> : null}
               </button>
@@ -216,6 +225,7 @@ export class EonRangeSelector {
               </div>
             ) : null}
           </div>
+          {this.errorText ? <small part="error-text" role="alert">{this.errorText}</small> : null}
         </div>
       </Host>
     );

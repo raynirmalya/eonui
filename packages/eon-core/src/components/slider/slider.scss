@@ -81,7 +81,7 @@
   position: absolute;
   top: 0.95rem;
   left: 50%;
-  color: var(--eon-semantic-text-tertiary);
+  color: var(--eon-semantic-text-secondary);
   font-size: 0.74rem;
   transform: translateX(-50%);
   white-space: nowrap;
@@ -210,7 +210,7 @@ input[type='range']:focus-visible::-moz-range-thumb {
 .range-labels {
   display: flex;
   justify-content: space-between;
-  color: var(--eon-semantic-text-tertiary);
+  color: var(--eon-semantic-text-secondary);
   font-size: 0.82rem;
 }
 
@@ -220,7 +220,7 @@ input[type='range']:focus-visible::-moz-range-thumb {
 }
 
 .help-text {
-  color: var(--eon-semantic-text-tertiary);
+  color: var(--eon-semantic-text-secondary);
   font-size: 0.84rem;
   line-height: 1.45;
 }
@@ -230,3 +230,7 @@ input[type='range']:focus-visible::-moz-range-thumb {
   font-size: 0.84rem;
   line-height: 1.45;
 }
+
+input[type='range'] {position:absolute;inset:0 0 auto;width:100%;height:2.7rem;padding:0}
+input[type='range']::-webkit-slider-runnable-track {height:.35rem}
+input[type='range']::-moz-range-track {height:.35rem}

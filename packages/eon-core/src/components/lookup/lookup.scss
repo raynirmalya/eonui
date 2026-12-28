@@ -302,3 +302,8 @@
 :host-context([data-theme-family='fluent']) .sheet {
   border-radius: 0.5rem;
 }
+
+.control { position:relative; }
+.field-trigger { position:absolute; inset:0; width:100%; height:100%; border:0; padding:0; background:none; border-radius:inherit; z-index:1 }
+.control :is(.clear,.remove) { position:relative; z-index:2; cursor:pointer }
+.control:focus-within { border-color:var(--field-focus) }

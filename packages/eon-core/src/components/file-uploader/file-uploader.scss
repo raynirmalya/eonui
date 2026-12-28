@@ -97,7 +97,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.4rem 0.55rem;
-  color: var(--eon-semantic-text-tertiary);
+  color: var(--eon-semantic-text-secondary);
   font-size: 0.76rem;
 }
 
@@ -112,7 +112,7 @@
   border: 1px dashed rgba(148, 163, 184, 0.28);
   border-radius: 0.95rem;
   background: rgba(255, 255, 255, 0.62);
-  color: var(--eon-semantic-text-tertiary);
+  color: var(--eon-semantic-text-secondary);
   font-size: 0.88rem;
 }
 
@@ -141,7 +141,7 @@
 
 .meta span,
 .status {
-  color: var(--eon-semantic-text-tertiary);
+  color: var(--eon-semantic-text-secondary);
   font-size: 0.82rem;
 }
 
@@ -228,7 +228,7 @@
 
 .assistive.help,
 .assistive.status {
-  color: var(--eon-semantic-text-tertiary);
+  color: var(--eon-semantic-text-secondary);
 }
 
 .assistive.error {

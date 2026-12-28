@@ -20,6 +20,7 @@
 | `locale`         | `locale`           |             | `string`                                                                                       | `'en-US'`   |
 | `max`            | `max`              |             | `number`                                                                                       | `100`       |
 | `min`            | `min`              |             | `number`                                                                                       | `0`         |
+| `name`           | `name`             |             | `string`                                                                                       | `''`        |
 | `readOnly`       | `read-only`        |             | `boolean`                                                                                      | `false`     |
 | `required`       | `required`         |             | `boolean`                                                                                      | `false`     |
 | `showLabels`     | `show-labels`      |             | `boolean`                                                                                      | `false`     |

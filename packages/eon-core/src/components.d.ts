@@ -7,8 +7,10 @@
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
 import { EonOrientation, EonSelectionMode, EonSize, EonTone } from "./components/shared/types";
 import { EonNumericFormat, EonSearchMode } from "./components/shared/helpers";
+import { FileTransport } from "./components/file-uploader/file-uploader";
 export { EonOrientation, EonSelectionMode, EonSize, EonTone } from "./components/shared/types";
 export { EonNumericFormat, EonSearchMode } from "./components/shared/helpers";
+export { FileTransport } from "./components/file-uploader/file-uploader";
 export namespace Components {
     interface EonAccordion {
         /**
@@ -140,11 +142,23 @@ export namespace Components {
         /**
           * @default ''
          */
+        "errorText": string;
+        /**
+          * @default false
+         */
+        "invalid": boolean;
+        /**
+          * @default ''
+         */
         "label": string;
         /**
           * @default 0
          */
         "minSearchLength": number;
+        /**
+          * @default ''
+         */
+        "name": string;
         /**
           * @default 'No matching suggestions'
          */
@@ -161,6 +175,10 @@ export namespace Components {
           * @default 'Start typing'
          */
         "placeholder": string;
+        /**
+          * @default false
+         */
+        "required": boolean;
         /**
           * @default 'contains'
          */
@@ -302,9 +320,17 @@ export namespace Components {
          */
         "disabledDates": string;
         /**
+          * @default ''
+         */
+        "errorText": string;
+        /**
           * @default 0
          */
         "firstDayOfWeek": number;
+        /**
+          * @default false
+         */
+        "invalid": boolean;
         /**
           * @default ''
          */
@@ -313,6 +339,14 @@ export namespace Components {
           * @default ''
          */
         "min": string;
+        /**
+          * @default ''
+         */
+        "name": string;
+        /**
+          * @default false
+         */
+        "required": boolean;
         /**
           * @default false
          */
@@ -477,12 +511,24 @@ export namespace Components {
           * @default false
          */
         "threeState": boolean;
+        /**
+          * @default 'on'
+         */
+        "value": string;
     }
     interface EonChip {
         /**
           * @default false
          */
+        "disabled": boolean;
+        /**
+          * @default false
+         */
         "removable": boolean;
+        /**
+          * @default 'Remove'
+         */
+        "removeLabel": string;
     }
     interface EonColorBox {
         /**
@@ -517,6 +563,10 @@ export namespace Components {
           * @default ''
          */
         "label": string;
+        /**
+          * @default ''
+         */
+        "name": string;
         /**
           * @default ''
          */
@@ -567,6 +617,10 @@ export namespace Components {
           * @default 0
          */
         "minSearchLength": number;
+        /**
+          * @default ''
+         */
+        "name": string;
         /**
           * @default 'No matching items'
          */
@@ -711,6 +765,10 @@ export namespace Components {
          */
         "min": string;
         /**
+          * @default ''
+         */
+        "name": string;
+        /**
           * @default 'Now'
          */
         "nowButtonText": string;
@@ -816,6 +874,10 @@ export namespace Components {
           * @default ''
          */
         "min": string;
+        /**
+          * @default ''
+         */
+        "name": string;
         /**
           * @default 'Open'
          */
@@ -981,6 +1043,10 @@ export namespace Components {
          */
         "minSearchLength": number;
         /**
+          * @default ''
+         */
+        "name": string;
+        /**
           * @default 'No matching items'
          */
         "noDataText": string;
@@ -1145,6 +1211,72 @@ export namespace Components {
          */
         "value": string;
     }
+    interface EonEmailInput {
+        /**
+          * @default ''
+         */
+        "ariaLabel": string;
+        /**
+          * @default 'email'
+         */
+        "autocomplete": string;
+        /**
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * @default ''
+         */
+        "errorText": string;
+        /**
+          * @default ''
+         */
+        "helpText": string;
+        /**
+          * @default false
+         */
+        "invalid": boolean;
+        /**
+          * @default ''
+         */
+        "label": string;
+        /**
+          * @default 0
+         */
+        "maxLength": number;
+        /**
+          * @default 0
+         */
+        "minLength": number;
+        /**
+          * @default ''
+         */
+        "name": string;
+        /**
+          * @default ''
+         */
+        "pattern": string;
+        /**
+          * @default ''
+         */
+        "placeholder": string;
+        /**
+          * @default false
+         */
+        "readOnly": boolean;
+        /**
+          * @default false
+         */
+        "required": boolean;
+        /**
+          * @default 0
+         */
+        "size": number;
+        /**
+          * @default ''
+         */
+        "value": string;
+    }
     interface EonEmptyState {
         /**
           * @default ''
@@ -1266,6 +1398,10 @@ export namespace Components {
          */
         "multiple": boolean;
         /**
+          * @default ''
+         */
+        "name": string;
+        /**
           * @default false
          */
         "required": boolean;
@@ -1277,6 +1413,10 @@ export namespace Components {
           * @default 'Upload selected files'
          */
         "uploadButtonText": string;
+        /**
+          * Set a transport in JavaScript to opt into actual transfers.
+         */
+        "uploadFile"?: FileTransport;
         /**
           * @default 'manual'
          */
@@ -1405,11 +1545,23 @@ export namespace Components {
           * @default false
          */
         "disabled": boolean;
+        /**
+          * @default ''
+         */
+        "errorText": string;
         "focusEditor": () => Promise<void>;
         /**
           * @default '30rem'
          */
         "height": string;
+        /**
+          * @default false
+         */
+        "invalid": boolean;
+        /**
+          * @default ''
+         */
+        "name": string;
         /**
           * @default 'Start writing...'
          */
@@ -1418,6 +1570,10 @@ export namespace Components {
           * @default false
          */
         "readOnly": boolean;
+        /**
+          * @default false
+         */
+        "required": boolean;
         /**
           * @default true
          */
@@ -1436,7 +1592,7 @@ export namespace Components {
          */
         "toolbarPreset": 'full' | 'minimal';
         /**
-          * @default defaultValue
+          * @default ` <h1>Formatted Text Editor (HTML Editor)</h1> <p>Eon HTML Editor helps you format text, create lists, and embed links or media without leaving the design system.</p> <ul>   <li>Inline emphasis and headings</li>   <li>Links, lists, and block quotes</li>   <li>Lightweight media insertion</li> </ul> <blockquote>Use Eon HTML Editor for editorial experiences, settings pages, and knowledge workflows.</blockquote> `
          */
         "value": string;
     }
@@ -1460,6 +1616,10 @@ export namespace Components {
     }
     interface EonInput {
         /**
+          * @default ''
+         */
+        "autocomplete": string;
+        /**
           * @default false
          */
         "disabled": boolean;
@@ -1480,10 +1640,12 @@ export namespace Components {
          */
         "label": string;
         "maxLength"?: number;
+        "minLength"?: number;
         /**
           * @default ''
          */
         "name": string;
+        "pattern"?: string;
         /**
           * @default ''
          */
@@ -1713,6 +1875,10 @@ export namespace Components {
          */
         "minSearchLength": number;
         /**
+          * @default ''
+         */
+        "name": string;
+        /**
           * @default 'No matching results'
          */
         "noDataText": string;
@@ -1866,11 +2032,19 @@ export namespace Components {
         /**
           * @default ''
          */
+        "name": string;
+        /**
+          * @default ''
+         */
         "placeholder": string;
         /**
           * @default false
          */
         "readOnly": boolean;
+        /**
+          * @default false
+         */
+        "required": boolean;
         /**
           * @default false
          */
@@ -2092,6 +2266,76 @@ export namespace Components {
          */
         "valueSuffix": string;
     }
+    interface EonQueryBuilder {
+        /**
+          * @default ''
+         */
+        "ariaLabel": string;
+        /**
+          * @default 'Clear'
+         */
+        "clearLabel": string;
+        /**
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * @default ''
+         */
+        "errorText": string;
+        /**
+          * @default ''
+         */
+        "fields": string;
+        /**
+          * @default ''
+         */
+        "helpText": string;
+        /**
+          * @default false
+         */
+        "invalid": boolean;
+        /**
+          * @default ''
+         */
+        "label": string;
+        /**
+          * @default 3
+         */
+        "maxDepth": number;
+        /**
+          * @default ''
+         */
+        "name": string;
+        /**
+          * @default false
+         */
+        "readOnly": boolean;
+        /**
+          * @default false
+         */
+        "required": boolean;
+        /**
+          * @default ''
+         */
+        "rules": string;
+        /**
+          * @default true
+         */
+        "showAndOr": boolean;
+        /**
+          * @default true
+         */
+        "showClearButton": boolean;
+        /**
+          * @default true
+         */
+        "showOperators": boolean;
+        /**
+          * @default ''
+         */
+        "value": string;
+    }
     interface EonRadio {
         /**
           * @default false
@@ -2202,6 +2446,10 @@ export namespace Components {
          */
         "end": number;
         /**
+          * @default ''
+         */
+        "errorText": string;
+        /**
           * @default 'currency'
          */
         "format": 'number' | 'currency' | 'label';
@@ -2209,6 +2457,10 @@ export namespace Components {
           * @default 'Select range'
          */
         "heading": string;
+        /**
+          * @default false
+         */
+        "invalid": boolean;
         /**
           * @default 150000
          */
@@ -2226,9 +2478,17 @@ export namespace Components {
          */
         "minRange": number;
         /**
+          * @default ''
+         */
+        "name": string;
+        /**
           * @default false
          */
         "readOnly": boolean;
+        /**
+          * @default false
+         */
+        "required": boolean;
         /**
           * @default true
          */
@@ -2299,6 +2559,10 @@ export namespace Components {
           * @default 0
          */
         "min": number;
+        /**
+          * @default ''
+         */
+        "name": string;
         /**
           * @default false
          */
@@ -2494,7 +2758,15 @@ export namespace Components {
         /**
           * @default ''
          */
+        "name": string;
+        /**
+          * @default ''
+         */
         "options": string;
+        /**
+          * @default ''
+         */
+        "placeholder": string;
         /**
           * @default false
          */
@@ -2541,6 +2813,10 @@ export namespace Components {
           * @default 0
          */
         "minSearchLength": number;
+        /**
+          * @default ''
+         */
+        "name": string;
         /**
           * @default 'No matching items'
          */
@@ -2653,6 +2929,10 @@ export namespace Components {
           * @default 0
          */
         "min": number;
+        /**
+          * @default ''
+         */
+        "name": string;
         /**
           * @default false
          */
@@ -2771,6 +3051,10 @@ export namespace Components {
          */
         "displayMode": 'icon' | 'button' | 'extended';
         /**
+          * @default ''
+         */
+        "errorText": string;
+        /**
           * @default 'Recognized text will appear here...'
          */
         "hint": string;
@@ -2778,6 +3062,10 @@ export namespace Components {
           * @default true
          */
         "interimResults": boolean;
+        /**
+          * @default false
+         */
+        "invalid": boolean;
         /**
           * @default 'Use voice recognition'
          */
@@ -2790,6 +3078,14 @@ export namespace Components {
           * @default 0
          */
         "maxLength": number;
+        /**
+          * @default ''
+         */
+        "name": string;
+        /**
+          * @default false
+         */
+        "required": boolean;
         /**
           * @default true
          */
@@ -2984,6 +3280,10 @@ export namespace Components {
          */
         "labelPosition": 'start' | 'end';
         /**
+          * @default ''
+         */
+        "name": string;
+        /**
           * @default false
          */
         "readOnly": boolean;
@@ -2999,6 +3299,10 @@ export namespace Components {
           * @default 'md'
          */
         "size": 'sm' | 'md' | 'lg';
+        /**
+          * @default 'on'
+         */
+        "value": string;
     }
     interface EonTabPanel {
         /**
@@ -3121,6 +3425,10 @@ export namespace Components {
          */
         "minSearchLength": number;
         /**
+          * @default ''
+         */
+        "name": string;
+        /**
           * @default 'No matching items'
          */
         "noDataText": string;
@@ -3219,6 +3527,14 @@ export namespace Components {
          */
         "label": string;
         "maxLength"?: number;
+        /**
+          * @default 0
+         */
+        "maxRows": number;
+        /**
+          * @default ''
+         */
+        "name": string;
         /**
           * @default ''
          */
@@ -3514,6 +3830,138 @@ export namespace Components {
          */
         "showToolbar": boolean;
     }
+    interface EonUnitInput {
+        /**
+          * @default ''
+         */
+        "ariaLabel": string;
+        /**
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * @default ''
+         */
+        "errorText": string;
+        /**
+          * @default ''
+         */
+        "helpText": string;
+        /**
+          * @default false
+         */
+        "invalid": boolean;
+        /**
+          * @default ''
+         */
+        "label": string;
+        /**
+          * @default 100
+         */
+        "max": number;
+        /**
+          * @default 0
+         */
+        "min": number;
+        /**
+          * @default ''
+         */
+        "name": string;
+        /**
+          * @default ''
+         */
+        "placeholder": string;
+        /**
+          * @default false
+         */
+        "readOnly": boolean;
+        /**
+          * @default false
+         */
+        "required": boolean;
+        /**
+          * @default true
+         */
+        "showButtons": boolean;
+        /**
+          * @default true
+         */
+        "showUnit": boolean;
+        /**
+          * @default 1
+         */
+        "step": number;
+        /**
+          * @default ''
+         */
+        "unit": string;
+        /**
+          * @default 0
+         */
+        "value": number;
+    }
+    interface EonUrlInput {
+        /**
+          * @default ''
+         */
+        "ariaLabel": string;
+        /**
+          * @default 'url'
+         */
+        "autocomplete": string;
+        /**
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * @default ''
+         */
+        "errorText": string;
+        /**
+          * @default ''
+         */
+        "helpText": string;
+        /**
+          * @default false
+         */
+        "invalid": boolean;
+        /**
+          * @default ''
+         */
+        "label": string;
+        /**
+          * @default 0
+         */
+        "maxLength": number;
+        /**
+          * @default 0
+         */
+        "minLength": number;
+        /**
+          * @default ''
+         */
+        "name": string;
+        /**
+          * @default ''
+         */
+        "placeholder": string;
+        /**
+          * @default false
+         */
+        "readOnly": boolean;
+        /**
+          * @default false
+         */
+        "required": boolean;
+        /**
+          * @default 0
+         */
+        "size": number;
+        /**
+          * @default ''
+         */
+        "value": string;
+    }
     interface EonVectorMap {
         /**
           * @default true
@@ -3524,7 +3972,7 @@ export namespace Components {
          */
         "heading": string;
         /**
-          * @default defaultRegions
+          * @default 'Canada|5200000;Greenland|90000;Brazil|2100000;Europe|3900000;Africa|1200000;Russia|2500000;China|18000000;India|3700000;Australia|1700000'
          */
         "items": string;
         /**
@@ -3536,11 +3984,11 @@ export namespace Components {
          */
         "legendTitle": string;
         /**
-          * @default defaultMarkers
+          * @default 'Toronto|170|160;London|452|170;Shanghai|720|262;Sydney|810|446'
          */
         "markers": string;
         /**
-          * @default defaultRoutes
+          * @default 'Atlantic corridor|170|160|452|170;Growth route|452|170|720|262;Pacific route|720|262|810|446'
          */
         "routes": string;
         /**
@@ -3600,6 +4048,10 @@ export interface EonChatCustomEvent<T> extends CustomEvent<T> {
 export interface EonCheckboxCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLEonCheckboxElement;
+}
+export interface EonChipCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLEonChipElement;
 }
 export interface EonColorBoxCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -3939,7 +4391,18 @@ declare global {
         prototype: HTMLEonCheckboxElement;
         new (): HTMLEonCheckboxElement;
     };
+    interface HTMLEonChipElementEventMap {
+        "eonRemove": void;
+    }
     interface HTMLEonChipElement extends Components.EonChip, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLEonChipElementEventMap>(type: K, listener: (this: HTMLEonChipElement, ev: EonChipCustomEvent<HTMLEonChipElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLEonChipElementEventMap>(type: K, listener: (this: HTMLEonChipElement, ev: EonChipCustomEvent<HTMLEonChipElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
     }
     var HTMLEonChipElement: {
         prototype: HTMLEonChipElement;
@@ -4118,6 +4581,12 @@ declare global {
     var HTMLEonDropdownMenuElement: {
         prototype: HTMLEonDropdownMenuElement;
         new (): HTMLEonDropdownMenuElement;
+    };
+    interface HTMLEonEmailInputElement extends Components.EonEmailInput, HTMLStencilElement {
+    }
+    var HTMLEonEmailInputElement: {
+        prototype: HTMLEonEmailInputElement;
+        new (): HTMLEonEmailInputElement;
     };
     interface HTMLEonEmptyStateElement extends Components.EonEmptyState, HTMLStencilElement {
     }
@@ -4384,6 +4853,12 @@ declare global {
     var HTMLEonProgressElement: {
         prototype: HTMLEonProgressElement;
         new (): HTMLEonProgressElement;
+    };
+    interface HTMLEonQueryBuilderElement extends Components.EonQueryBuilder, HTMLStencilElement {
+    }
+    var HTMLEonQueryBuilderElement: {
+        prototype: HTMLEonQueryBuilderElement;
+        new (): HTMLEonQueryBuilderElement;
     };
     interface HTMLEonRadioElementEventMap {
         "eonChange": { checked: boolean; value: string };
@@ -4788,6 +5263,18 @@ declare global {
         prototype: HTMLEonTreeViewElement;
         new (): HTMLEonTreeViewElement;
     };
+    interface HTMLEonUnitInputElement extends Components.EonUnitInput, HTMLStencilElement {
+    }
+    var HTMLEonUnitInputElement: {
+        prototype: HTMLEonUnitInputElement;
+        new (): HTMLEonUnitInputElement;
+    };
+    interface HTMLEonUrlInputElement extends Components.EonUrlInput, HTMLStencilElement {
+    }
+    var HTMLEonUrlInputElement: {
+        prototype: HTMLEonUrlInputElement;
+        new (): HTMLEonUrlInputElement;
+    };
     interface HTMLEonVectorMapElementEventMap {
         "eonSelect": { name: string; value: number };
     }
@@ -4831,6 +5318,7 @@ declare global {
         "eon-drop-down-box": HTMLEonDropDownBoxElement;
         "eon-drop-down-button": HTMLEonDropDownButtonElement;
         "eon-dropdown-menu": HTMLEonDropdownMenuElement;
+        "eon-email-input": HTMLEonEmailInputElement;
         "eon-empty-state": HTMLEonEmptyStateElement;
         "eon-file-manager": HTMLEonFileManagerElement;
         "eon-file-uploader": HTMLEonFileUploaderElement;
@@ -4850,6 +5338,7 @@ declare global {
         "eon-popover": HTMLEonPopoverElement;
         "eon-popup": HTMLEonPopupElement;
         "eon-progress": HTMLEonProgressElement;
+        "eon-query-builder": HTMLEonQueryBuilderElement;
         "eon-radio": HTMLEonRadioElement;
         "eon-radio-group": HTMLEonRadioGroupElement;
         "eon-range-selector": HTMLEonRangeSelectorElement;
@@ -4878,6 +5367,8 @@ declare global {
         "eon-toolbar": HTMLEonToolbarElement;
         "eon-tooltip": HTMLEonTooltipElement;
         "eon-tree-view": HTMLEonTreeViewElement;
+        "eon-unit-input": HTMLEonUnitInputElement;
+        "eon-url-input": HTMLEonUrlInputElement;
         "eon-vector-map": HTMLEonVectorMapElement;
     }
 }
@@ -5012,11 +5503,27 @@ declare namespace LocalJSX {
         /**
           * @default ''
          */
+        "errorText"?: string;
+        /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
+          * @default false
+         */
+        "invalid"?: boolean;
+        /**
+          * @default ''
+         */
         "label"?: string;
         /**
           * @default 0
          */
         "minSearchLength"?: number;
+        /**
+          * @default ''
+         */
+        "name"?: string;
         /**
           * @default 'No matching suggestions'
          */
@@ -5038,6 +5545,10 @@ declare namespace LocalJSX {
           * @default 'Start typing'
          */
         "placeholder"?: string;
+        /**
+          * @default false
+         */
+        "required"?: boolean;
         /**
           * @default 'contains'
          */
@@ -5180,9 +5691,21 @@ declare namespace LocalJSX {
          */
         "disabledDates"?: string;
         /**
+          * @default ''
+         */
+        "errorText"?: string;
+        /**
           * @default 0
          */
         "firstDayOfWeek"?: number;
+        /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
+          * @default false
+         */
+        "invalid"?: boolean;
         /**
           * @default ''
          */
@@ -5191,7 +5714,15 @@ declare namespace LocalJSX {
           * @default ''
          */
         "min"?: string;
+        /**
+          * @default ''
+         */
+        "name"?: string;
         "onEonChange"?: (event: EonCalendarCustomEvent<{ values: string[] }>) => void;
+        /**
+          * @default false
+         */
+        "required"?: boolean;
         /**
           * @default false
          */
@@ -5320,6 +5851,10 @@ declare namespace LocalJSX {
          */
         "errorText"?: string;
         /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
           * @default ''
          */
         "helpText"?: string;
@@ -5360,12 +5895,25 @@ declare namespace LocalJSX {
           * @default false
          */
         "threeState"?: boolean;
+        /**
+          * @default 'on'
+         */
+        "value"?: string;
     }
     interface EonChip {
         /**
           * @default false
          */
+        "disabled"?: boolean;
+        "onEonRemove"?: (event: EonChipCustomEvent<void>) => void;
+        /**
+          * @default false
+         */
         "removable"?: boolean;
+        /**
+          * @default 'Remove'
+         */
+        "removeLabel"?: string;
     }
     interface EonColorBox {
         /**
@@ -5389,6 +5937,10 @@ declare namespace LocalJSX {
          */
         "errorText"?: string;
         /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
           * @default ''
          */
         "helpText"?: string;
@@ -5400,6 +5952,10 @@ declare namespace LocalJSX {
           * @default ''
          */
         "label"?: string;
+        /**
+          * @default ''
+         */
+        "name"?: string;
         "onEonChange"?: (event: EonColorBoxCustomEvent<{ value: string }>) => void;
         /**
           * @default ''
@@ -5436,6 +5992,10 @@ declare namespace LocalJSX {
          */
         "errorText"?: string;
         /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
           * @default ''
          */
         "helpText"?: string;
@@ -5451,6 +6011,10 @@ declare namespace LocalJSX {
           * @default 0
          */
         "minSearchLength"?: number;
+        /**
+          * @default ''
+         */
+        "name"?: string;
         /**
           * @default 'No matching items'
          */
@@ -5578,6 +6142,10 @@ declare namespace LocalJSX {
          */
         "errorText"?: string;
         /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
           * @default ''
          */
         "helpText"?: string;
@@ -5597,6 +6165,10 @@ declare namespace LocalJSX {
           * @default ''
          */
         "min"?: string;
+        /**
+          * @default ''
+         */
+        "name"?: string;
         /**
           * @default 'Now'
          */
@@ -5685,6 +6257,10 @@ declare namespace LocalJSX {
          */
         "errorText"?: string;
         /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
           * @default ''
          */
         "helpText"?: string;
@@ -5704,6 +6280,10 @@ declare namespace LocalJSX {
           * @default ''
          */
         "min"?: string;
+        /**
+          * @default ''
+         */
+        "name"?: string;
         "onEonChange"?: (event: EonDateRangeBoxCustomEvent<{ start: string; end: string }>) => void;
         /**
           * @default 'Open'
@@ -5848,6 +6428,10 @@ declare namespace LocalJSX {
          */
         "errorText"?: string;
         /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
           * @default ''
          */
         "helpText"?: string;
@@ -5867,6 +6451,10 @@ declare namespace LocalJSX {
           * @default 0
          */
         "minSearchLength"?: number;
+        /**
+          * @default ''
+         */
+        "name"?: string;
         /**
           * @default 'No matching items'
          */
@@ -6035,6 +6623,72 @@ declare namespace LocalJSX {
          */
         "value"?: string;
     }
+    interface EonEmailInput {
+        /**
+          * @default ''
+         */
+        "ariaLabel"?: string;
+        /**
+          * @default 'email'
+         */
+        "autocomplete"?: string;
+        /**
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * @default ''
+         */
+        "errorText"?: string;
+        /**
+          * @default ''
+         */
+        "helpText"?: string;
+        /**
+          * @default false
+         */
+        "invalid"?: boolean;
+        /**
+          * @default ''
+         */
+        "label"?: string;
+        /**
+          * @default 0
+         */
+        "maxLength"?: number;
+        /**
+          * @default 0
+         */
+        "minLength"?: number;
+        /**
+          * @default ''
+         */
+        "name"?: string;
+        /**
+          * @default ''
+         */
+        "pattern"?: string;
+        /**
+          * @default ''
+         */
+        "placeholder"?: string;
+        /**
+          * @default false
+         */
+        "readOnly"?: boolean;
+        /**
+          * @default false
+         */
+        "required"?: boolean;
+        /**
+          * @default 0
+         */
+        "size"?: number;
+        /**
+          * @default ''
+         */
+        "value"?: string;
+    }
     interface EonEmptyState {
         /**
           * @default ''
@@ -6132,6 +6786,10 @@ declare namespace LocalJSX {
          */
         "errorText"?: string;
         /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
           * @default ''
          */
         "helpText"?: string;
@@ -6155,6 +6813,10 @@ declare namespace LocalJSX {
           * @default false
          */
         "multiple"?: boolean;
+        /**
+          * @default ''
+         */
+        "name"?: string;
         "onEonChange"?: (event: EonFileUploaderCustomEvent<{ files: string[] }>) => void;
         "onEonReject"?: (event: EonFileUploaderCustomEvent<{ files: string[]; reason: string }>) => void;
         "onEonUpload"?: (event: EonFileUploaderCustomEvent<{ files: string[] }>) => void;
@@ -6170,6 +6832,10 @@ declare namespace LocalJSX {
           * @default 'Upload selected files'
          */
         "uploadButtonText"?: string;
+        /**
+          * Set a transport in JavaScript to opt into actual transfers.
+         */
+        "uploadFile"?: FileTransport;
         /**
           * @default 'manual'
          */
@@ -6298,9 +6964,25 @@ declare namespace LocalJSX {
          */
         "disabled"?: boolean;
         /**
+          * @default ''
+         */
+        "errorText"?: string;
+        /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
           * @default '30rem'
          */
         "height"?: string;
+        /**
+          * @default false
+         */
+        "invalid"?: boolean;
+        /**
+          * @default ''
+         */
+        "name"?: string;
         "onEonChange"?: (event: EonHtmlEditorCustomEvent<{ value: string }>) => void;
         /**
           * @default 'Start writing...'
@@ -6310,6 +6992,10 @@ declare namespace LocalJSX {
           * @default false
          */
         "readOnly"?: boolean;
+        /**
+          * @default false
+         */
+        "required"?: boolean;
         /**
           * @default true
          */
@@ -6327,7 +7013,7 @@ declare namespace LocalJSX {
          */
         "toolbarPreset"?: 'full' | 'minimal';
         /**
-          * @default defaultValue
+          * @default ` <h1>Formatted Text Editor (HTML Editor)</h1> <p>Eon HTML Editor helps you format text, create lists, and embed links or media without leaving the design system.</p> <ul>   <li>Inline emphasis and headings</li>   <li>Links, lists, and block quotes</li>   <li>Lightweight media insertion</li> </ul> <blockquote>Use Eon HTML Editor for editorial experiences, settings pages, and knowledge workflows.</blockquote> `
          */
         "value"?: string;
     }
@@ -6351,6 +7037,10 @@ declare namespace LocalJSX {
     }
     interface EonInput {
         /**
+          * @default ''
+         */
+        "autocomplete"?: string;
+        /**
           * @default false
          */
         "disabled"?: boolean;
@@ -6358,6 +7048,10 @@ declare namespace LocalJSX {
           * @default ''
          */
         "errorText"?: string;
+        /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
         /**
           * @default ''
          */
@@ -6371,11 +7065,13 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         "maxLength"?: number;
+        "minLength"?: number;
         /**
           * @default ''
          */
         "name"?: string;
         "onEonInput"?: (event: EonInputCustomEvent<{ value: string }>) => void;
+        "pattern"?: string;
         /**
           * @default ''
          */
@@ -6576,6 +7272,10 @@ declare namespace LocalJSX {
          */
         "errorText"?: string;
         /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
           * @default false
          */
         "grouped"?: boolean;
@@ -6603,6 +7303,10 @@ declare namespace LocalJSX {
           * @default 0
          */
         "minSearchLength"?: number;
+        /**
+          * @default ''
+         */
+        "name"?: string;
         /**
           * @default 'No matching results'
          */
@@ -6725,6 +7429,10 @@ declare namespace LocalJSX {
          */
         "errorText"?: string;
         /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
           * @default 'decimal'
          */
         "format"?: 'decimal' | 'integer' | 'fixed-point' | 'currency' | 'accounting' | 'percent' | 'unit';
@@ -6756,6 +7464,10 @@ declare namespace LocalJSX {
           * @default Number.NEGATIVE_INFINITY
          */
         "min"?: number;
+        /**
+          * @default ''
+         */
+        "name"?: string;
         "onEonChange"?: (event: EonNumberBoxCustomEvent<{ value: number | null }>) => void;
         /**
           * @default ''
@@ -6765,6 +7477,10 @@ declare namespace LocalJSX {
           * @default false
          */
         "readOnly"?: boolean;
+        /**
+          * @default false
+         */
+        "required"?: boolean;
         /**
           * @default false
          */
@@ -6985,6 +7701,76 @@ declare namespace LocalJSX {
          */
         "valueSuffix"?: string;
     }
+    interface EonQueryBuilder {
+        /**
+          * @default ''
+         */
+        "ariaLabel"?: string;
+        /**
+          * @default 'Clear'
+         */
+        "clearLabel"?: string;
+        /**
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * @default ''
+         */
+        "errorText"?: string;
+        /**
+          * @default ''
+         */
+        "fields"?: string;
+        /**
+          * @default ''
+         */
+        "helpText"?: string;
+        /**
+          * @default false
+         */
+        "invalid"?: boolean;
+        /**
+          * @default ''
+         */
+        "label"?: string;
+        /**
+          * @default 3
+         */
+        "maxDepth"?: number;
+        /**
+          * @default ''
+         */
+        "name"?: string;
+        /**
+          * @default false
+         */
+        "readOnly"?: boolean;
+        /**
+          * @default false
+         */
+        "required"?: boolean;
+        /**
+          * @default ''
+         */
+        "rules"?: string;
+        /**
+          * @default true
+         */
+        "showAndOr"?: boolean;
+        /**
+          * @default true
+         */
+        "showClearButton"?: boolean;
+        /**
+          * @default true
+         */
+        "showOperators"?: boolean;
+        /**
+          * @default ''
+         */
+        "value"?: string;
+    }
     interface EonRadio {
         /**
           * @default false
@@ -6998,6 +7784,10 @@ declare namespace LocalJSX {
           * @default ''
          */
         "errorText"?: string;
+        /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
         /**
           * @default ''
          */
@@ -7045,6 +7835,10 @@ declare namespace LocalJSX {
           * @default ''
          */
         "errorText"?: string;
+        /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
         /**
           * @default ''
          */
@@ -7097,6 +7891,14 @@ declare namespace LocalJSX {
          */
         "end"?: number;
         /**
+          * @default ''
+         */
+        "errorText"?: string;
+        /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
           * @default 'currency'
          */
         "format"?: 'number' | 'currency' | 'label';
@@ -7104,6 +7906,10 @@ declare namespace LocalJSX {
           * @default 'Select range'
          */
         "heading"?: string;
+        /**
+          * @default false
+         */
+        "invalid"?: boolean;
         /**
           * @default 150000
          */
@@ -7120,11 +7926,19 @@ declare namespace LocalJSX {
           * @default 0
          */
         "minRange"?: number;
+        /**
+          * @default ''
+         */
+        "name"?: string;
         "onEonChange"?: (event: EonRangeSelectorCustomEvent<{ start: number; end: number }>) => void;
         /**
           * @default false
          */
         "readOnly"?: boolean;
+        /**
+          * @default false
+         */
+        "required"?: boolean;
         /**
           * @default true
          */
@@ -7164,6 +7978,10 @@ declare namespace LocalJSX {
          */
         "errorText"?: string;
         /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
           * @default 'decimal'
          */
         "format"?: EonNumericFormat;
@@ -7195,6 +8013,10 @@ declare namespace LocalJSX {
           * @default 0
          */
         "min"?: number;
+        /**
+          * @default ''
+         */
+        "name"?: string;
         "onEonChange"?: (event: EonRangeSliderCustomEvent<{ start: number; end: number }>) => void;
         /**
           * @default false
@@ -7378,6 +8200,10 @@ declare namespace LocalJSX {
          */
         "errorText"?: string;
         /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
           * @default ''
          */
         "helpText"?: string;
@@ -7389,11 +8215,19 @@ declare namespace LocalJSX {
           * @default ''
          */
         "label"?: string;
+        /**
+          * @default ''
+         */
+        "name"?: string;
         "onEonChange"?: (event: EonSelectCustomEvent<{ value: string }>) => void;
         /**
           * @default ''
          */
         "options"?: string;
+        /**
+          * @default ''
+         */
+        "placeholder"?: string;
         /**
           * @default false
          */
@@ -7416,6 +8250,10 @@ declare namespace LocalJSX {
           * @default ''
          */
         "errorText"?: string;
+        /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
         /**
           * @default false
          */
@@ -7440,6 +8278,10 @@ declare namespace LocalJSX {
           * @default 0
          */
         "minSearchLength"?: number;
+        /**
+          * @default ''
+         */
+        "name"?: string;
         /**
           * @default 'No matching items'
          */
@@ -7525,6 +8367,10 @@ declare namespace LocalJSX {
          */
         "errorText"?: string;
         /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
           * @default 'decimal'
          */
         "format"?: EonNumericFormat;
@@ -7556,6 +8402,10 @@ declare namespace LocalJSX {
           * @default 0
          */
         "min"?: number;
+        /**
+          * @default ''
+         */
+        "name"?: string;
         "onEonChange"?: (event: EonSliderCustomEvent<{ value: number }>) => void;
         /**
           * @default false
@@ -7675,6 +8525,14 @@ declare namespace LocalJSX {
          */
         "displayMode"?: 'icon' | 'button' | 'extended';
         /**
+          * @default ''
+         */
+        "errorText"?: string;
+        /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
           * @default 'Recognized text will appear here...'
          */
         "hint"?: string;
@@ -7682,6 +8540,10 @@ declare namespace LocalJSX {
           * @default true
          */
         "interimResults"?: boolean;
+        /**
+          * @default false
+         */
+        "invalid"?: boolean;
         /**
           * @default 'Use voice recognition'
          */
@@ -7694,11 +8556,19 @@ declare namespace LocalJSX {
           * @default 0
          */
         "maxLength"?: number;
+        /**
+          * @default ''
+         */
+        "name"?: string;
         "onEonEnd"?: (event: EonSpeechToTextCustomEvent<{ value: string }>) => void;
         "onEonError"?: (event: EonSpeechToTextCustomEvent<{ message: string }>) => void;
         "onEonResult"?: (event: EonSpeechToTextCustomEvent<{ value: string; final: boolean }>) => void;
         "onEonStart"?: (event: EonSpeechToTextCustomEvent<void>) => void;
         "onEonUnsupported"?: (event: EonSpeechToTextCustomEvent<void>) => void;
+        /**
+          * @default false
+         */
+        "required"?: boolean;
         /**
           * @default true
          */
@@ -7874,6 +8744,10 @@ declare namespace LocalJSX {
          */
         "errorText"?: string;
         /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
           * @default ''
          */
         "helpText"?: string;
@@ -7889,6 +8763,10 @@ declare namespace LocalJSX {
           * @default 'end'
          */
         "labelPosition"?: 'start' | 'end';
+        /**
+          * @default ''
+         */
+        "name"?: string;
         "onEonChange"?: (event: EonSwitchCustomEvent<{ checked: boolean }>) => void;
         /**
           * @default false
@@ -7906,6 +8784,10 @@ declare namespace LocalJSX {
           * @default 'md'
          */
         "size"?: 'sm' | 'md' | 'lg';
+        /**
+          * @default 'on'
+         */
+        "value"?: string;
     }
     interface EonTabPanel {
         /**
@@ -7994,6 +8876,10 @@ declare namespace LocalJSX {
          */
         "errorText"?: string;
         /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
           * @default false
          */
         "grouped"?: boolean;
@@ -8025,6 +8911,10 @@ declare namespace LocalJSX {
           * @default 0
          */
         "minSearchLength"?: number;
+        /**
+          * @default ''
+         */
+        "name"?: string;
         /**
           * @default 'No matching items'
          */
@@ -8116,6 +9006,10 @@ declare namespace LocalJSX {
          */
         "errorText"?: string;
         /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
           * @default ''
          */
         "helpText"?: string;
@@ -8128,6 +9022,14 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         "maxLength"?: number;
+        /**
+          * @default 0
+         */
+        "maxRows"?: number;
+        /**
+          * @default ''
+         */
+        "name"?: string;
         "onEonInput"?: (event: EonTextareaCustomEvent<{ value: string }>) => void;
         /**
           * @default ''
@@ -8421,6 +9323,138 @@ declare namespace LocalJSX {
          */
         "showToolbar"?: boolean;
     }
+    interface EonUnitInput {
+        /**
+          * @default ''
+         */
+        "ariaLabel"?: string;
+        /**
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * @default ''
+         */
+        "errorText"?: string;
+        /**
+          * @default ''
+         */
+        "helpText"?: string;
+        /**
+          * @default false
+         */
+        "invalid"?: boolean;
+        /**
+          * @default ''
+         */
+        "label"?: string;
+        /**
+          * @default 100
+         */
+        "max"?: number;
+        /**
+          * @default 0
+         */
+        "min"?: number;
+        /**
+          * @default ''
+         */
+        "name"?: string;
+        /**
+          * @default ''
+         */
+        "placeholder"?: string;
+        /**
+          * @default false
+         */
+        "readOnly"?: boolean;
+        /**
+          * @default false
+         */
+        "required"?: boolean;
+        /**
+          * @default true
+         */
+        "showButtons"?: boolean;
+        /**
+          * @default true
+         */
+        "showUnit"?: boolean;
+        /**
+          * @default 1
+         */
+        "step"?: number;
+        /**
+          * @default ''
+         */
+        "unit"?: string;
+        /**
+          * @default 0
+         */
+        "value"?: number;
+    }
+    interface EonUrlInput {
+        /**
+          * @default ''
+         */
+        "ariaLabel"?: string;
+        /**
+          * @default 'url'
+         */
+        "autocomplete"?: string;
+        /**
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * @default ''
+         */
+        "errorText"?: string;
+        /**
+          * @default ''
+         */
+        "helpText"?: string;
+        /**
+          * @default false
+         */
+        "invalid"?: boolean;
+        /**
+          * @default ''
+         */
+        "label"?: string;
+        /**
+          * @default 0
+         */
+        "maxLength"?: number;
+        /**
+          * @default 0
+         */
+        "minLength"?: number;
+        /**
+          * @default ''
+         */
+        "name"?: string;
+        /**
+          * @default ''
+         */
+        "placeholder"?: string;
+        /**
+          * @default false
+         */
+        "readOnly"?: boolean;
+        /**
+          * @default false
+         */
+        "required"?: boolean;
+        /**
+          * @default 0
+         */
+        "size"?: number;
+        /**
+          * @default ''
+         */
+        "value"?: string;
+    }
     interface EonVectorMap {
         /**
           * @default true
@@ -8431,7 +9465,7 @@ declare namespace LocalJSX {
          */
         "heading"?: string;
         /**
-          * @default defaultRegions
+          * @default 'Canada|5200000;Greenland|90000;Brazil|2100000;Europe|3900000;Africa|1200000;Russia|2500000;China|18000000;India|3700000;Australia|1700000'
          */
         "items"?: string;
         /**
@@ -8443,12 +9477,12 @@ declare namespace LocalJSX {
          */
         "legendTitle"?: string;
         /**
-          * @default defaultMarkers
+          * @default 'Toronto|170|160;London|452|170;Shanghai|720|262;Sydney|810|446'
          */
         "markers"?: string;
         "onEonSelect"?: (event: EonVectorMapCustomEvent<{ name: string; value: number }>) => void;
         /**
-          * @default defaultRoutes
+          * @default 'Atlantic corridor|170|160|452|170;Growth route|452|170|720|262;Pacific route|720|262|810|446'
          */
         "routes"?: string;
         /**
@@ -8514,6 +9548,10 @@ declare namespace LocalJSX {
         "polite": 'polite' | 'assertive';
     }
     interface EonAutocompleteAttributes {
+        "name": string;
+        "required": boolean;
+        "invalid": boolean;
+        "errorText": string;
         "label": string;
         "placeholder": string;
         "noDataText": string;
@@ -8565,6 +9603,10 @@ declare namespace LocalJSX {
         "showSelectionIndicator": boolean;
     }
     interface EonCalendarAttributes {
+        "name": string;
+        "required": boolean;
+        "invalid": boolean;
+        "errorText": string;
         "value": string;
         "selectionMode": 'single' | 'multiple';
         "showWeekNumbers": boolean;
@@ -8600,6 +9642,7 @@ declare namespace LocalJSX {
         "messages": string;
     }
     interface EonCheckboxAttributes {
+        "value": string;
         "label": string;
         "checked": boolean;
         "name": string;
@@ -8616,8 +9659,11 @@ declare namespace LocalJSX {
     }
     interface EonChipAttributes {
         "removable": boolean;
+        "disabled": boolean;
+        "removeLabel": string;
     }
     interface EonColorBoxAttributes {
+        "name": string;
         "label": string;
         "value": string;
         "disabled": boolean;
@@ -8633,6 +9679,7 @@ declare namespace LocalJSX {
         "presets": string;
     }
     interface EonComboboxAttributes {
+        "name": string;
         "label": string;
         "placeholder": string;
         "options": string;
@@ -8667,6 +9714,7 @@ declare namespace LocalJSX {
         "longPressDelay": number;
     }
     interface EonDateBoxAttributes {
+        "name": string;
         "label": string;
         "type": 'date' | 'time' | 'datetime-local';
         "value": string;
@@ -8692,6 +9740,7 @@ declare namespace LocalJSX {
         "cancelButtonText": string;
     }
     interface EonDateRangeBoxAttributes {
+        "name": string;
         "label": string;
         "start": string;
         "end": string;
@@ -8742,6 +9791,7 @@ declare namespace LocalJSX {
         "fullScreen": boolean;
     }
     interface EonDropDownBoxAttributes {
+        "name": string;
         "label": string;
         "items": string;
         "value": string;
@@ -8796,6 +9846,24 @@ declare namespace LocalJSX {
         "showSelection": boolean;
         "renderInViewport": boolean;
     }
+    interface EonEmailInputAttributes {
+        "name": string;
+        "label": string;
+        "placeholder": string;
+        "value": string;
+        "disabled": boolean;
+        "readOnly": boolean;
+        "required": boolean;
+        "invalid": boolean;
+        "helpText": string;
+        "errorText": string;
+        "ariaLabel": string;
+        "autocomplete": string;
+        "pattern": string;
+        "minLength": number;
+        "maxLength": number;
+        "size": number;
+    }
     interface EonEmptyStateAttributes {
         "heading": string;
         "description": string;
@@ -8815,6 +9883,7 @@ declare namespace LocalJSX {
         "allowDelete": boolean;
     }
     interface EonFileUploaderAttributes {
+        "name": string;
         "label": string;
         "accept": string;
         "multiple": boolean;
@@ -8868,6 +9937,10 @@ declare namespace LocalJSX {
         "gap": string;
     }
     interface EonHtmlEditorAttributes {
+        "name": string;
+        "required": boolean;
+        "invalid": boolean;
+        "errorText": string;
         "value": string;
         "placeholder": string;
         "height": string;
@@ -8898,6 +9971,9 @@ declare namespace LocalJSX {
         "invalid": boolean;
         "showClearButton": boolean;
         "showRevealButton": boolean;
+        "autocomplete": string;
+        "pattern": string;
+        "minLength": number;
         "maxLength": number;
         "showCount": boolean;
     }
@@ -8945,6 +10021,7 @@ declare namespace LocalJSX {
         "coverViewport": boolean;
     }
     interface EonLookupAttributes {
+        "name": string;
         "label": string;
         "heading": string;
         "noDataText": string;
@@ -8984,6 +10061,8 @@ declare namespace LocalJSX {
         "value": string;
     }
     interface EonNumberBoxAttributes {
+        "name": string;
+        "required": boolean;
         "label": string;
         "value": number | null;
         "min": number;
@@ -9058,6 +10137,25 @@ declare namespace LocalJSX {
         "valueSuffix": string;
         "indeterminate": boolean;
     }
+    interface EonQueryBuilderAttributes {
+        "name": string;
+        "label": string;
+        "value": string;
+        "disabled": boolean;
+        "readOnly": boolean;
+        "required": boolean;
+        "invalid": boolean;
+        "helpText": string;
+        "errorText": string;
+        "ariaLabel": string;
+        "fields": string;
+        "rules": string;
+        "showOperators": boolean;
+        "showAndOr": boolean;
+        "maxDepth": number;
+        "showClearButton": boolean;
+        "clearLabel": string;
+    }
     interface EonRadioAttributes {
         "label": string;
         "checked": boolean;
@@ -9087,6 +10185,10 @@ declare namespace LocalJSX {
         "showDescriptions": boolean;
     }
     interface EonRangeSelectorAttributes {
+        "name": string;
+        "required": boolean;
+        "invalid": boolean;
+        "errorText": string;
         "heading": string;
         "start": number;
         "end": number;
@@ -9103,6 +10205,7 @@ declare namespace LocalJSX {
         "showValueLabels": boolean;
     }
     interface EonRangeSliderAttributes {
+        "name": string;
         "label": string;
         "start": number;
         "end": number;
@@ -9163,6 +10266,8 @@ declare namespace LocalJSX {
         "description": string;
     }
     interface EonSelectAttributes {
+        "name": string;
+        "placeholder": string;
         "label": string;
         "value": string;
         "options": string;
@@ -9173,6 +10278,7 @@ declare namespace LocalJSX {
         "invalid": boolean;
     }
     interface EonSelectBoxAttributes {
+        "name": string;
         "label": string;
         "items": string;
         "value": string;
@@ -9202,6 +10308,7 @@ declare namespace LocalJSX {
         "radius": string;
     }
     interface EonSliderAttributes {
+        "name": string;
         "label": string;
         "value": number;
         "min": number;
@@ -9238,6 +10345,10 @@ declare namespace LocalJSX {
         "ariaLabel": string;
     }
     interface EonSpeechToTextAttributes {
+        "name": string;
+        "required": boolean;
+        "invalid": boolean;
+        "errorText": string;
         "label": string;
         "startText": string;
         "stopText": string;
@@ -9297,6 +10408,8 @@ declare namespace LocalJSX {
         "elevated": boolean;
     }
     interface EonSwitchAttributes {
+        "name": string;
+        "value": string;
         "label": string;
         "checked": boolean;
         "disabled": boolean;
@@ -9332,6 +10445,7 @@ declare namespace LocalJSX {
         "labels": string;
     }
     interface EonTagBoxAttributes {
+        "name": string;
         "label": string;
         "items": string;
         "value": string;
@@ -9364,6 +10478,7 @@ declare namespace LocalJSX {
         "searchPlaceholder": string;
     }
     interface EonTextareaAttributes {
+        "name": string;
         "label": string;
         "value": string;
         "placeholder": string;
@@ -9374,6 +10489,7 @@ declare namespace LocalJSX {
         "readOnly": boolean;
         "required": boolean;
         "invalid": boolean;
+        "maxRows": number;
         "autoResize": boolean;
         "maxLength": number;
         "showCount": boolean;
@@ -9451,6 +10567,42 @@ declare namespace LocalJSX {
         "ariaLabel": string;
         "selected": string;
     }
+    interface EonUnitInputAttributes {
+        "name": string;
+        "label": string;
+        "placeholder": string;
+        "value": number;
+        "disabled": boolean;
+        "readOnly": boolean;
+        "required": boolean;
+        "invalid": boolean;
+        "helpText": string;
+        "errorText": string;
+        "ariaLabel": string;
+        "unit": string;
+        "min": number;
+        "max": number;
+        "step": number;
+        "showUnit": boolean;
+        "showButtons": boolean;
+    }
+    interface EonUrlInputAttributes {
+        "name": string;
+        "label": string;
+        "placeholder": string;
+        "value": string;
+        "disabled": boolean;
+        "readOnly": boolean;
+        "required": boolean;
+        "invalid": boolean;
+        "helpText": string;
+        "errorText": string;
+        "ariaLabel": string;
+        "autocomplete": string;
+        "minLength": number;
+        "maxLength": number;
+        "size": number;
+    }
     interface EonVectorMapAttributes {
         "heading": string;
         "subtitle": string;
@@ -9494,6 +10646,7 @@ declare namespace LocalJSX {
         "eon-drop-down-box": Omit<EonDropDownBox, keyof EonDropDownBoxAttributes> & { [K in keyof EonDropDownBox & keyof EonDropDownBoxAttributes]?: EonDropDownBox[K] } & { [K in keyof EonDropDownBox & keyof EonDropDownBoxAttributes as `attr:${K}`]?: EonDropDownBoxAttributes[K] } & { [K in keyof EonDropDownBox & keyof EonDropDownBoxAttributes as `prop:${K}`]?: EonDropDownBox[K] };
         "eon-drop-down-button": Omit<EonDropDownButton, keyof EonDropDownButtonAttributes> & { [K in keyof EonDropDownButton & keyof EonDropDownButtonAttributes]?: EonDropDownButton[K] } & { [K in keyof EonDropDownButton & keyof EonDropDownButtonAttributes as `attr:${K}`]?: EonDropDownButtonAttributes[K] } & { [K in keyof EonDropDownButton & keyof EonDropDownButtonAttributes as `prop:${K}`]?: EonDropDownButton[K] };
         "eon-dropdown-menu": Omit<EonDropdownMenu, keyof EonDropdownMenuAttributes> & { [K in keyof EonDropdownMenu & keyof EonDropdownMenuAttributes]?: EonDropdownMenu[K] } & { [K in keyof EonDropdownMenu & keyof EonDropdownMenuAttributes as `attr:${K}`]?: EonDropdownMenuAttributes[K] } & { [K in keyof EonDropdownMenu & keyof EonDropdownMenuAttributes as `prop:${K}`]?: EonDropdownMenu[K] };
+        "eon-email-input": Omit<EonEmailInput, keyof EonEmailInputAttributes> & { [K in keyof EonEmailInput & keyof EonEmailInputAttributes]?: EonEmailInput[K] } & { [K in keyof EonEmailInput & keyof EonEmailInputAttributes as `attr:${K}`]?: EonEmailInputAttributes[K] } & { [K in keyof EonEmailInput & keyof EonEmailInputAttributes as `prop:${K}`]?: EonEmailInput[K] };
         "eon-empty-state": Omit<EonEmptyState, keyof EonEmptyStateAttributes> & { [K in keyof EonEmptyState & keyof EonEmptyStateAttributes]?: EonEmptyState[K] } & { [K in keyof EonEmptyState & keyof EonEmptyStateAttributes as `attr:${K}`]?: EonEmptyStateAttributes[K] } & { [K in keyof EonEmptyState & keyof EonEmptyStateAttributes as `prop:${K}`]?: EonEmptyState[K] };
         "eon-file-manager": Omit<EonFileManager, keyof EonFileManagerAttributes> & { [K in keyof EonFileManager & keyof EonFileManagerAttributes]?: EonFileManager[K] } & { [K in keyof EonFileManager & keyof EonFileManagerAttributes as `attr:${K}`]?: EonFileManagerAttributes[K] } & { [K in keyof EonFileManager & keyof EonFileManagerAttributes as `prop:${K}`]?: EonFileManager[K] };
         "eon-file-uploader": Omit<EonFileUploader, keyof EonFileUploaderAttributes> & { [K in keyof EonFileUploader & keyof EonFileUploaderAttributes]?: EonFileUploader[K] } & { [K in keyof EonFileUploader & keyof EonFileUploaderAttributes as `attr:${K}`]?: EonFileUploaderAttributes[K] } & { [K in keyof EonFileUploader & keyof EonFileUploaderAttributes as `prop:${K}`]?: EonFileUploader[K] };
@@ -9513,6 +10666,7 @@ declare namespace LocalJSX {
         "eon-popover": Omit<EonPopover, keyof EonPopoverAttributes> & { [K in keyof EonPopover & keyof EonPopoverAttributes]?: EonPopover[K] } & { [K in keyof EonPopover & keyof EonPopoverAttributes as `attr:${K}`]?: EonPopoverAttributes[K] } & { [K in keyof EonPopover & keyof EonPopoverAttributes as `prop:${K}`]?: EonPopover[K] };
         "eon-popup": Omit<EonPopup, keyof EonPopupAttributes> & { [K in keyof EonPopup & keyof EonPopupAttributes]?: EonPopup[K] } & { [K in keyof EonPopup & keyof EonPopupAttributes as `attr:${K}`]?: EonPopupAttributes[K] } & { [K in keyof EonPopup & keyof EonPopupAttributes as `prop:${K}`]?: EonPopup[K] };
         "eon-progress": Omit<EonProgress, keyof EonProgressAttributes> & { [K in keyof EonProgress & keyof EonProgressAttributes]?: EonProgress[K] } & { [K in keyof EonProgress & keyof EonProgressAttributes as `attr:${K}`]?: EonProgressAttributes[K] } & { [K in keyof EonProgress & keyof EonProgressAttributes as `prop:${K}`]?: EonProgress[K] };
+        "eon-query-builder": Omit<EonQueryBuilder, keyof EonQueryBuilderAttributes> & { [K in keyof EonQueryBuilder & keyof EonQueryBuilderAttributes]?: EonQueryBuilder[K] } & { [K in keyof EonQueryBuilder & keyof EonQueryBuilderAttributes as `attr:${K}`]?: EonQueryBuilderAttributes[K] } & { [K in keyof EonQueryBuilder & keyof EonQueryBuilderAttributes as `prop:${K}`]?: EonQueryBuilder[K] };
         "eon-radio": Omit<EonRadio, keyof EonRadioAttributes> & { [K in keyof EonRadio & keyof EonRadioAttributes]?: EonRadio[K] } & { [K in keyof EonRadio & keyof EonRadioAttributes as `attr:${K}`]?: EonRadioAttributes[K] } & { [K in keyof EonRadio & keyof EonRadioAttributes as `prop:${K}`]?: EonRadio[K] };
         "eon-radio-group": Omit<EonRadioGroup, keyof EonRadioGroupAttributes> & { [K in keyof EonRadioGroup & keyof EonRadioGroupAttributes]?: EonRadioGroup[K] } & { [K in keyof EonRadioGroup & keyof EonRadioGroupAttributes as `attr:${K}`]?: EonRadioGroupAttributes[K] } & { [K in keyof EonRadioGroup & keyof EonRadioGroupAttributes as `prop:${K}`]?: EonRadioGroup[K] };
         "eon-range-selector": Omit<EonRangeSelector, keyof EonRangeSelectorAttributes> & { [K in keyof EonRangeSelector & keyof EonRangeSelectorAttributes]?: EonRangeSelector[K] } & { [K in keyof EonRangeSelector & keyof EonRangeSelectorAttributes as `attr:${K}`]?: EonRangeSelectorAttributes[K] } & { [K in keyof EonRangeSelector & keyof EonRangeSelectorAttributes as `prop:${K}`]?: EonRangeSelector[K] };
@@ -9541,6 +10695,8 @@ declare namespace LocalJSX {
         "eon-toolbar": Omit<EonToolbar, keyof EonToolbarAttributes> & { [K in keyof EonToolbar & keyof EonToolbarAttributes]?: EonToolbar[K] } & { [K in keyof EonToolbar & keyof EonToolbarAttributes as `attr:${K}`]?: EonToolbarAttributes[K] } & { [K in keyof EonToolbar & keyof EonToolbarAttributes as `prop:${K}`]?: EonToolbar[K] };
         "eon-tooltip": Omit<EonTooltip, keyof EonTooltipAttributes> & { [K in keyof EonTooltip & keyof EonTooltipAttributes]?: EonTooltip[K] } & { [K in keyof EonTooltip & keyof EonTooltipAttributes as `attr:${K}`]?: EonTooltipAttributes[K] } & { [K in keyof EonTooltip & keyof EonTooltipAttributes as `prop:${K}`]?: EonTooltip[K] };
         "eon-tree-view": Omit<EonTreeView, keyof EonTreeViewAttributes> & { [K in keyof EonTreeView & keyof EonTreeViewAttributes]?: EonTreeView[K] } & { [K in keyof EonTreeView & keyof EonTreeViewAttributes as `attr:${K}`]?: EonTreeViewAttributes[K] } & { [K in keyof EonTreeView & keyof EonTreeViewAttributes as `prop:${K}`]?: EonTreeView[K] };
+        "eon-unit-input": Omit<EonUnitInput, keyof EonUnitInputAttributes> & { [K in keyof EonUnitInput & keyof EonUnitInputAttributes]?: EonUnitInput[K] } & { [K in keyof EonUnitInput & keyof EonUnitInputAttributes as `attr:${K}`]?: EonUnitInputAttributes[K] } & { [K in keyof EonUnitInput & keyof EonUnitInputAttributes as `prop:${K}`]?: EonUnitInput[K] };
+        "eon-url-input": Omit<EonUrlInput, keyof EonUrlInputAttributes> & { [K in keyof EonUrlInput & keyof EonUrlInputAttributes]?: EonUrlInput[K] } & { [K in keyof EonUrlInput & keyof EonUrlInputAttributes as `attr:${K}`]?: EonUrlInputAttributes[K] } & { [K in keyof EonUrlInput & keyof EonUrlInputAttributes as `prop:${K}`]?: EonUrlInput[K] };
         "eon-vector-map": Omit<EonVectorMap, keyof EonVectorMapAttributes> & { [K in keyof EonVectorMap & keyof EonVectorMapAttributes]?: EonVectorMap[K] } & { [K in keyof EonVectorMap & keyof EonVectorMapAttributes as `attr:${K}`]?: EonVectorMapAttributes[K] } & { [K in keyof EonVectorMap & keyof EonVectorMapAttributes as `prop:${K}`]?: EonVectorMap[K] };
     }
 }
@@ -9573,6 +10729,7 @@ declare module "@stencil/core" {
             "eon-drop-down-box": LocalJSX.IntrinsicElements["eon-drop-down-box"] & JSXBase.HTMLAttributes<HTMLEonDropDownBoxElement>;
             "eon-drop-down-button": LocalJSX.IntrinsicElements["eon-drop-down-button"] & JSXBase.HTMLAttributes<HTMLEonDropDownButtonElement>;
             "eon-dropdown-menu": LocalJSX.IntrinsicElements["eon-dropdown-menu"] & JSXBase.HTMLAttributes<HTMLEonDropdownMenuElement>;
+            "eon-email-input": LocalJSX.IntrinsicElements["eon-email-input"] & JSXBase.HTMLAttributes<HTMLEonEmailInputElement>;
             "eon-empty-state": LocalJSX.IntrinsicElements["eon-empty-state"] & JSXBase.HTMLAttributes<HTMLEonEmptyStateElement>;
             "eon-file-manager": LocalJSX.IntrinsicElements["eon-file-manager"] & JSXBase.HTMLAttributes<HTMLEonFileManagerElement>;
             "eon-file-uploader": LocalJSX.IntrinsicElements["eon-file-uploader"] & JSXBase.HTMLAttributes<HTMLEonFileUploaderElement>;
@@ -9592,6 +10749,7 @@ declare module "@stencil/core" {
             "eon-popover": LocalJSX.IntrinsicElements["eon-popover"] & JSXBase.HTMLAttributes<HTMLEonPopoverElement>;
             "eon-popup": LocalJSX.IntrinsicElements["eon-popup"] & JSXBase.HTMLAttributes<HTMLEonPopupElement>;
             "eon-progress": LocalJSX.IntrinsicElements["eon-progress"] & JSXBase.HTMLAttributes<HTMLEonProgressElement>;
+            "eon-query-builder": LocalJSX.IntrinsicElements["eon-query-builder"] & JSXBase.HTMLAttributes<HTMLEonQueryBuilderElement>;
             "eon-radio": LocalJSX.IntrinsicElements["eon-radio"] & JSXBase.HTMLAttributes<HTMLEonRadioElement>;
             "eon-radio-group": LocalJSX.IntrinsicElements["eon-radio-group"] & JSXBase.HTMLAttributes<HTMLEonRadioGroupElement>;
             "eon-range-selector": LocalJSX.IntrinsicElements["eon-range-selector"] & JSXBase.HTMLAttributes<HTMLEonRangeSelectorElement>;
@@ -9620,6 +10778,8 @@ declare module "@stencil/core" {
             "eon-toolbar": LocalJSX.IntrinsicElements["eon-toolbar"] & JSXBase.HTMLAttributes<HTMLEonToolbarElement>;
             "eon-tooltip": LocalJSX.IntrinsicElements["eon-tooltip"] & JSXBase.HTMLAttributes<HTMLEonTooltipElement>;
             "eon-tree-view": LocalJSX.IntrinsicElements["eon-tree-view"] & JSXBase.HTMLAttributes<HTMLEonTreeViewElement>;
+            "eon-unit-input": LocalJSX.IntrinsicElements["eon-unit-input"] & JSXBase.HTMLAttributes<HTMLEonUnitInputElement>;
+            "eon-url-input": LocalJSX.IntrinsicElements["eon-url-input"] & JSXBase.HTMLAttributes<HTMLEonUrlInputElement>;
             "eon-vector-map": LocalJSX.IntrinsicElements["eon-vector-map"] & JSXBase.HTMLAttributes<HTMLEonVectorMapElement>;
         }
     }

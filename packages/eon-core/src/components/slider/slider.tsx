@@ -1,13 +1,28 @@
-import { Component, Event, EventEmitter, h, Host, Prop } from '@stencil/core';
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Event, EventEmitter, h, Host, Prop } from '@stencil/core';
 import { clamp, createId } from '@eonui/utils';
 import { formatNumericValue, type EonNumericFormat } from '../shared/helpers';
 
 @Component({
   tag: 'eon-slider',
-  styleUrl: 'slider.scss',
+  styleUrls: ['slider.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonSlider {
+  @AttachInternals() internals!: ElementInternals;
+  @Prop({ reflect: true }) name = '';
+  private initialField?: ReturnType<EonSlider['fieldSnapshot']>;
+  private fieldSnapshot() { return { value: this.value }; }
+  formResetCallback() {
+    if (this.initialField) Object.assign(this, this.initialField);
+    this.syncSubmission();
+  }
+  private syncSubmission() {
+    this.initialField ??= this.fieldSnapshot();
+    syncField(this.internals, this, [this.currentValue]);
+  }
+  componentDidRender() { this.syncSubmission(); }
   @Prop() label = '';
   @Prop({ mutable: true }) value = 50;
   @Prop() min = 0;

@@ -7,9 +7,25 @@
 
 ## Properties
 
-| Property    | Attribute   | Description | Type      | Default |
-| ----------- | ----------- | ----------- | --------- | ------- |
-| `removable` | `removable` |             | `boolean` | `false` |
+| Property      | Attribute      | Description | Type      | Default    |
+| ------------- | -------------- | ----------- | --------- | ---------- |
+| `disabled`    | `disabled`     |             | `boolean` | `false`    |
+| `removable`   | `removable`    |             | `boolean` | `false`    |
+| `removeLabel` | `remove-label` |             | `string`  | `'Remove'` |
+
+
+## Events
+
+| Event       | Description | Type                |
+| ----------- | ----------- | ------------------- |
+| `eonRemove` |             | `CustomEvent<void>` |
+
+
+## Slots
+
+| Slot | Description      |
+| ---- | ---------------- |
+|      | The default slot |
 
 
 ## Shadow Parts

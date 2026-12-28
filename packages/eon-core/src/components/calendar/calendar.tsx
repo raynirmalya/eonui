@@ -1,4 +1,5 @@
-import { Component, Event, EventEmitter, h, Host, Prop, State } from '@stencil/core';
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Event, EventEmitter, h, Host, Prop, State } from '@stencil/core';
 import { renderChevronIcon } from '../shared/icons';
 import { parseOptions } from '../shared/helpers';
 
@@ -20,10 +21,27 @@ function weekNumber(date: Date): number {
 
 @Component({
   tag: 'eon-calendar',
-  styleUrl: 'calendar.scss',
+  styleUrls: ['calendar.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonCalendar {
+  @AttachInternals() internals!: ElementInternals;
+  @Prop({ reflect: true }) name = '';
+  @Prop() required = false;
+  @Prop() invalid = false;
+  @Prop() errorText = '';
+  private initialField?: ReturnType<EonCalendar['fieldSnapshot']>;
+  private fieldSnapshot() { return { value: this.value }; }
+  formResetCallback() {
+    if (this.initialField) Object.assign(this, this.initialField);
+    this.syncSubmission();
+  }
+  private syncSubmission() {
+    this.initialField ??= this.fieldSnapshot();
+    syncField(this.internals, this, this.value.split(',').filter(Boolean));
+  }
+  componentDidRender() { this.syncSubmission(); }
   @Prop({ mutable: true }) value = '';
   @Prop() selectionMode: 'single' | 'multiple' = 'single';
   @Prop() showWeekNumbers = false;
@@ -44,7 +62,7 @@ export class EonCalendar {
   componentWillLoad() {
     const selected = parseOptions(this.value);
     if (selected[0]) {
-      const seed = new Date(selected[0]);
+      const seed = new Date(selected[0]+'T12:00:00');
       if (!Number.isNaN(seed.getTime())) {
         this.displayMonth = seed.getMonth();
         this.displayYear = seed.getFullYear();
@@ -113,7 +131,7 @@ export class EonCalendar {
   }
 
   private toggleWeek(seedDateValue: string) {
-    const seed = new Date(seedDateValue);
+    const seed = new Date(seedDateValue+'T12:00:00');
     if (Number.isNaN(seed.getTime())) {
       return;
     }
@@ -196,10 +214,39 @@ export class EonCalendar {
     return cells;
   }
 
+  @State() activeDay = '';
+  private navigate(event:KeyboardEvent, value:string) {
+    const date = new Date(value+'T12:00:00');
+    const offset = (date.getDay() - this.firstDayOfWeek + 7) % 7;
+    const steps:Record<string,number>={ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7, Home:-offset, End:6-offset};
+    if (event.key==='PageUp'||event.key==='PageDown') {
+      const day=date.getDate();
+      date.setDate(1);
+      date.setMonth(date.getMonth()+(event.key==='PageUp'?-1:1));
+      date.setDate(Math.min(day,new Date(date.getFullYear(),date.getMonth()+1,0).getDate()));
+    } else if(event.key in steps) date.setDate(date.getDate()+steps[event.key]);
+    else return;
+    event.preventDefault();
+    const step = ['ArrowLeft','ArrowUp','PageUp','End'].includes(event.key)?-1:1;
+    for(let i=0;i<366;i++){
+      const next=formatDateValue(date.getFullYear(),date.getMonth(),date.getDate());
+      if(!this.isDateUnavailable(next)){
+        const root=(event.currentTarget as HTMLElement).getRootNode() as ShadowRoot;
+        this.displayMonth=date.getMonth(); this.displayYear=date.getFullYear(); this.activeDay=next;
+        requestAnimationFrame(()=>root.querySelector<HTMLButtonElement>('[data-day="'+next+'"]')?.focus());
+        return;
+      }
+      date.setDate(date.getDate()+step);
+    }
+  }
+
   render() {
     const selected = this.selectedValues;
     const today = formatDateValue(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
     const cells = this.createGrid();
+    const available=cells.filter(c=>!c.disabled&&c.currentMonth);
+    const preferred=[this.activeDay,...selected,today].find(day=>available.some(c=>day===c.dateValue));
+    const tabDay=preferred||available[0]?.dateValue;
     return (
       <Host>
         <div class="calendar" part="base">
@@ -207,7 +254,7 @@ export class EonCalendar {
             <button type="button" class="nav" part="previous" onClick={() => this.moveMonth(-1)} aria-label="Previous month" disabled={this.disabled}>
               {renderChevronIcon('left')}
             </button>
-            <strong>{monthLabel(this.displayYear, this.displayMonth)}</strong>
+            <strong aria-live="polite">{monthLabel(this.displayYear, this.displayMonth)}</strong>
             <button type="button" class="nav" part="next" onClick={() => this.moveMonth(1)} aria-label="Next month" disabled={this.disabled}>
               {renderChevronIcon('right')}
             </button>
@@ -222,7 +269,7 @@ export class EonCalendar {
             {cells.map((cell, index) => {
               const selectedDate = selected.includes(cell.dateValue);
               const showWeek = this.showWeekNumbers && index % 7 === 0;
-              const weekDate = new Date(cell.dateValue);
+              const weekDate = new Date(cell.dateValue+'T12:00:00');
               return [
                 showWeek ? <span class="week-number">{weekNumber(weekDate)}</span> : null,
                 <button
@@ -234,7 +281,12 @@ export class EonCalendar {
                     today: cell.dateValue === today,
                     disabled: cell.disabled
                   }}
-                  part="day"
+                  part="day" data-day={cell.dateValue}
+                  tabindex={cell.dateValue===tabDay?0:-1}
+                  aria-pressed={String(selectedDate)}
+                  aria-label={new Date(cell.dateValue+'T12:00:00').toLocaleDateString('en-US',{dateStyle:'full'})}
+                  onKeyDown={event=>this.navigate(event,cell.dateValue)}
+                  onFocus={()=>this.activeDay=cell.dateValue}
                   onClick={() => this.toggleDate(cell.dateValue)}
                   disabled={this.disabled || cell.disabled}
                   aria-current={cell.dateValue === today ? 'date' : undefined}

@@ -13,6 +13,13 @@
 | `min`    | `min`     |             | `string` | `'16rem'` |
 
 
+## Slots
+
+| Slot | Description      |
+| ---- | ---------------- |
+|      | The default slot |
+
+
 ## Shadow Parts
 
 | Part     | Description |

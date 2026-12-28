@@ -18,10 +18,12 @@
 | `invalid`       | `invalid`        |             | `boolean`              | `false` |
 | `label`         | `label`          |             | `string`               | `''`    |
 | `labelPosition` | `label-position` |             | `"end" \| "start"`     | `'end'` |
+| `name`          | `name`           |             | `string`               | `''`    |
 | `readOnly`      | `read-only`      |             | `boolean`              | `false` |
 | `required`      | `required`       |             | `boolean`              | `false` |
 | `showText`      | `show-text`      |             | `boolean`              | `false` |
 | `size`          | `size`           |             | `"lg" \| "md" \| "sm"` | `'md'`  |
+| `value`         | `value`          |             | `string`               | `'on'`  |
 
 
 ## Events
@@ -29,6 +31,13 @@
 | Event       | Description | Type                                 |
 | ----------- | ----------- | ------------------------------------ |
 | `eonChange` |             | `CustomEvent<{ checked: boolean; }>` |
+
+
+## Slots
+
+| Slot | Description      |
+| ---- | ---------------- |
+|      | The default slot |
 
 
 ## Shadow Parts

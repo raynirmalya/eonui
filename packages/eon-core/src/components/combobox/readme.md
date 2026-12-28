@@ -16,6 +16,7 @@
 | `invalid`              | `invalid`                 |             | `boolean`                                                | `false`               |
 | `label`                | `label`                   |             | `string`                                                 | `''`                  |
 | `minSearchLength`      | `min-search-length`       |             | `number`                                                 | `0`                   |
+| `name`                 | `name`                    |             | `string`                                                 | `''`                  |
 | `noDataText`           | `no-data-text`            |             | `string`                                                 | `'No matching items'` |
 | `openOnFieldClick`     | `open-on-field-click`     |             | `boolean`                                                | `true`                |
 | `opened`               | `opened`                  |             | `boolean`                                                | `false`               |

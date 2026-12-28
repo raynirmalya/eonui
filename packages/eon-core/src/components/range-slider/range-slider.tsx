@@ -1,13 +1,28 @@
-import { Component, Event, EventEmitter, h, Host, Prop, State } from '@stencil/core';
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Event, EventEmitter, h, Host, Prop, State } from '@stencil/core';
 import { clamp, createId } from '@eonui/utils';
 import { formatNumericValue, type EonNumericFormat } from '../shared/helpers';
 
 @Component({
   tag: 'eon-range-slider',
-  styleUrl: 'range-slider.scss',
+  styleUrls: ['range-slider.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonRangeSlider {
+  @AttachInternals() internals!: ElementInternals;
+  @Prop({ reflect: true }) name = '';
+  private initialField?: ReturnType<EonRangeSlider['fieldSnapshot']>;
+  private fieldSnapshot() { return { start: this.start, end: this.end }; }
+  formResetCallback() {
+    if (this.initialField) Object.assign(this, this.initialField);
+    this.syncSubmission();
+  }
+  private syncSubmission() {
+    this.initialField ??= this.fieldSnapshot();
+    syncField(this.internals, this, [this.startValue, this.endValue], this.start > this.end ? 'Check the range order.' : '');
+  }
+  componentDidRender() { this.syncSubmission(); }
   @Prop() label = '';
   @Prop({ mutable: true }) start = 20;
   @Prop({ mutable: true }) end = 80;
@@ -186,7 +201,6 @@ export class EonRangeSlider {
               aria-required={this.required ? 'true' : undefined}
               aria-invalid={invalidState ? 'true' : 'false'}
               aria-readonly={this.readOnly ? 'true' : 'false'}
-              aria-labelledby={this.label ? `${this.inputId}-label` : undefined}
               aria-describedby={this.describedBy}
               aria-label={this.label ? `${this.label} start value` : 'Start value'}
               aria-valuemin={String(this.minValue)}
@@ -219,7 +233,6 @@ export class EonRangeSlider {
               aria-required={this.required ? 'true' : undefined}
               aria-invalid={invalidState ? 'true' : 'false'}
               aria-readonly={this.readOnly ? 'true' : 'false'}
-              aria-labelledby={this.label ? `${this.inputId}-label` : undefined}
               aria-describedby={this.describedBy}
               aria-label={this.label ? `${this.label} end value` : 'End value'}
               aria-valuemin={String(this.minValue)}

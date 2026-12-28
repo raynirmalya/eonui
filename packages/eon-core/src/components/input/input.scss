@@ -95,11 +95,11 @@ input {
 .count {
   justify-self: end;
   font-size: 0.78rem;
-  color: var(--eon-semantic-text-tertiary);
+  color: var(--eon-semantic-text-secondary);
 }
 
 input::placeholder {
-  color: var(--eon-semantic-text-tertiary);
+  color: var(--eon-semantic-text-secondary);
 }
 
 input:hover {
@@ -126,7 +126,7 @@ input[aria-invalid='true'] {
 input:disabled {
   cursor: not-allowed;
   background: rgba(238, 242, 248, 0.94);
-  color: var(--eon-semantic-text-tertiary);
+  color: var(--eon-semantic-text-secondary);
   opacity: 0.84;
   box-shadow: none;
 }

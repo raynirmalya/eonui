@@ -1,4 +1,5 @@
-import { Component, Element, Event, EventEmitter, h, Host, Prop, State } from '@stencil/core';
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Element, Event, EventEmitter, h, Host, Prop, State } from '@stencil/core';
 import { renderCloseIcon } from '../shared/icons';
 import { createOutsidePointerHandler } from '@eonui/a11y';
 import { createId } from '@eonui/utils';
@@ -6,10 +7,27 @@ import { matchesSearchTerm, parseOptions, type EonSearchMode } from '../shared/h
 
 @Component({
   tag: 'eon-autocomplete',
-  styleUrl: 'autocomplete.scss',
+  styleUrls: ['autocomplete.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonAutocomplete {
+  @AttachInternals() internals!: ElementInternals;
+  @Prop({ reflect: true }) name = '';
+  @Prop() required = false;
+  @Prop() invalid = false;
+  @Prop() errorText = '';
+  private initialField?: ReturnType<EonAutocomplete['fieldSnapshot']>;
+  private fieldSnapshot() { return { value: this.value }; }
+  formResetCallback() {
+    if (this.initialField) Object.assign(this, this.initialField);
+    this.syncSubmission();
+  }
+  private syncSubmission() {
+    this.initialField ??= this.fieldSnapshot();
+    syncField(this.internals, this, [this.value]);
+  }
+  componentDidRender() { this.syncSubmission(); }
   @Element() host!: HTMLElement;
   @Prop() label = '';
   @Prop() placeholder = 'Start typing';
@@ -121,7 +139,7 @@ export class EonAutocomplete {
               id={this.inputId}
               part="control"
               type="text"
-              role="combobox"
+              role="combobox" required={this.required} aria-invalid={String(this.invalid || !!this.errorText)}
               value={this.value}
               placeholder={this.placeholder}
               disabled={this.disabled}
@@ -180,12 +198,12 @@ export class EonAutocomplete {
             ) : null}
           </div>
           {this.opened && (filtered.length || this.canCreateCustomValue) ? (
-            <div class="panel" id={this.listboxId} part="panel" role="listbox">
+            <div class="panel" id={this.listboxId} part="panel" role="listbox" aria-label={this.label || 'Suggestions'}>
               {filtered.map((item, index) => (
                 <button
                   type="button"
                   id={`${this.listboxId}-${index}`}
-                  role="option"
+                  role="option" aria-selected={String(this.value === item)}
                   class={{ active: this.activeIndex === index }}
                   part="option"
                   tabindex={this.activeIndex === index ? 0 : -1}

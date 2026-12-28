@@ -1,0 +1,10 @@
+export const Component = (options: any) => (target: any) => target;
+export const Prop = (options?: any) => (target: any, propKey: string) => {};
+export const Watch = (watchProp: string) => (target: any, propKey: string) => {};
+export const Method = (options?: any) => (target: any, propKey: string) => {};
+export const Element = (options?: any) => (target: any, propKey: string) => {};
+export const Event = (options?: any) => (target: any, propKey: string) => {};
+export const State = (options?: any) => (target: any, propKey: string) => {};
+export const Host = (options?: any) => (target: any, propKey: string) => {};
+export const Listen = (eventName: string, options?: any) => (target: any, propKey: string) => {};
+export const AttachInternals = (options?: any) => (target: any, propKey: string) => {};

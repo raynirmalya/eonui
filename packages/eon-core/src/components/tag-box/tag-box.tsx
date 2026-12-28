@@ -1,4 +1,5 @@
-import { Component, Element, Event, EventEmitter, h, Host, Prop, State } from '@stencil/core';
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Element, Event, EventEmitter, h, Host, Prop, State } from '@stencil/core';
 import { renderChevronIcon, renderCloseIcon } from '../shared/icons';
 import { createOutsidePointerHandler } from '@eonui/a11y';
 import { createId } from '@eonui/utils';
@@ -9,10 +10,23 @@ type EonSelectAllMode = 'page' | 'allPages';
 
 @Component({
   tag: 'eon-tag-box',
-  styleUrl: 'tag-box.scss',
+  styleUrls: ['tag-box.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonTagBox {
+  @AttachInternals() internals!: ElementInternals;
+  @Prop({ reflect: true }) name = '';
+  private initialField?: ReturnType<EonTagBox['fieldSnapshot']>;
+  private fieldSnapshot() { return { value: this.value }; }
+  formResetCallback() {
+    if (this.initialField) Object.assign(this, this.initialField);
+    this.syncSubmission();
+  }
+  private syncSubmission() {
+    this.initialField ??= this.fieldSnapshot();
+    syncField(this.internals, this, this.value.split(',').filter(Boolean));
+  }
   @Element() host!: HTMLElement;
   @Prop() label = '';
   @Prop() items = '';
@@ -74,6 +88,7 @@ export class EonTagBox {
   }
 
   componentDidRender() {
+    this.syncSubmission();
     if (this.opened && this.searchEnabled && this.searchInput && document.activeElement !== this.searchInput) {
       this.searchInput.focus();
       this.searchInput.select();
@@ -230,6 +245,7 @@ export class EonTagBox {
       this.moveActive(-1);
     } else if (event.key === 'Enter') {
       if (!this.opened) {
+        event.preventDefault();
         this.setOpened(true);
         return;
       }
@@ -271,10 +287,7 @@ export class EonTagBox {
       <Host>
         <div class="field" part="base">
           {this.label ? <span class="label" id={`${this.inputId}-label`}>{this.label}</span> : null}
-          <button
-            id={this.inputId}
-            type="button"
-            class={{
+          <div class={{
               control: true,
               open: this.opened,
               invalid: isInvalid,
@@ -282,11 +295,14 @@ export class EonTagBox {
               disabled: this.disabled
             }}
             part="control"
+             >
+            <button class="field-trigger" id={this.inputId}
+            type="button"
             disabled={this.disabled}
             aria-expanded={String(this.opened)}
             aria-haspopup="listbox"
             aria-controls={this.listboxId}
-            aria-labelledby={this.label ? `${this.inputId}-label` : undefined}
+            aria-label={[this.label, (this.selectedOptions.map(item=>item.label).join(', ')) || this.placeholder || 'Choose options'].filter(Boolean).join(' ')}
             aria-describedby={describedBy || undefined}
             aria-invalid={isInvalid ? 'true' : 'false'}
             aria-readonly={this.readOnly ? 'true' : undefined}
@@ -297,7 +313,7 @@ export class EonTagBox {
               }
             }}
             onKeyDown={(event: KeyboardEvent) => this.onKeyDown(event)}
-          >
+          ></button>
             <span class="tags">
               {shouldCollapseToMultiTag ? <span class="tag multi">{this.selectedOptions.length} selected</span> : null}
               {!shouldCollapseToMultiTag
@@ -306,9 +322,9 @@ export class EonTagBox {
                       <span>{option.label}</span>
                       {!this.readOnly ? (
                         <span
-                          class="remove"
+                          class="remove" aria-label={"Remove " + option.label}
                           role="button"
-                          tabindex={0}
+                          tabindex={this.disabled?-1:0}
                           onClick={(event) => {
                             event.stopPropagation();
                             this.removeValue(option.value);
@@ -320,9 +336,7 @@ export class EonTagBox {
                               this.removeValue(option.value);
                             }
                           }}
-                        >
-                          x
-                        </span>
+                        ><span aria-hidden="true">×</span></span>
                       ) : null}
                     </span>
                   ))
@@ -333,9 +347,9 @@ export class EonTagBox {
             <span class="icons">
               {this.showClearButton && this.selectedOptions.length && !this.readOnly ? (
                 <span
-                  class="icon clear"
+                  class="icon clear" aria-label="Clear selection"
                   role="button"
-                  tabindex={0}
+                  tabindex={this.disabled?-1:0}
                   onClick={(event) => {
                     event.stopPropagation();
                     this.clearAll();
@@ -357,18 +371,18 @@ export class EonTagBox {
                 </span>
               ) : null}
             </span>
-          </button>
+          </div>
           {this.helpText ? <div id={this.helpTextId} part="help-text" class="help-text">{this.helpText}</div> : null}
           {this.errorText ? <div id={this.errorTextId} part="error-text" class="error-text">{this.errorText}</div> : null}
         </div>
         {this.opened ? (
-          <div class="panel" id={this.listboxId} part="panel" role="listbox" aria-multiselectable="true">
+          <div class="panel" part="panel">
             {this.searchEnabled ? (
               <input
                 type="search"
                 class="search"
                 part="search"
-                placeholder={this.searchPlaceholder}
+                aria-label={this.searchPlaceholder || "Search options"} placeholder={this.searchPlaceholder}
                 value={this.query}
                 ref={(element) => (this.searchInput = element as HTMLInputElement)}
                 onInput={(event) => {
@@ -385,7 +399,8 @@ export class EonTagBox {
                   <span>{this.selectAllMode === 'allPages' ? `${this.selectAllText} (all)` : this.selectAllText}</span>
                 </button>
               ) : null}
-              {this.groupedOptions.map((group) => (
+              <div id={this.listboxId} role="listbox" aria-label={this.label || this.placeholder || 'Available options'} aria-multiselectable="true">
+                {this.groupedOptions.map((group) => (
                 <section class="group">
                   {group.label ? <div class="group-label">{group.label}</div> : null}
                   {group.items.map((option) => {
@@ -413,6 +428,7 @@ export class EonTagBox {
                   })}
                 </section>
               ))}
+              </div>
               {!this.filteredOptions.length && !this.canCreateCustomValue ? (
                 <div class="empty">
                   {this.query.trim().length < this.minSearchLength && !this.showDataBeforeSearch

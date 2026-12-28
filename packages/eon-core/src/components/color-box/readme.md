@@ -17,6 +17,7 @@
 | `helpText`         | `help-text`          |             | `string`  | `''`        |
 | `invalid`          | `invalid`            |             | `boolean` | `false`     |
 | `label`            | `label`              |             | `string`  | `''`        |
+| `name`             | `name`               |             | `string`  | `''`        |
 | `presets`          | `presets`            |             | `string`  | `''`        |
 | `readOnly`         | `read-only`          |             | `boolean` | `false`     |
 | `required`         | `required`           |             | `boolean` | `false`     |

@@ -1,4 +1,5 @@
-import { Component, Event, EventEmitter, h, Host, Method, Prop, State } from '@stencil/core';
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Event, EventEmitter, h, Host, Method, Prop, State } from '@stencil/core';
 
 interface SpeechRecognitionResultLike {
   isFinal: boolean;
@@ -27,10 +28,27 @@ type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
 
 @Component({
   tag: 'eon-speech-to-text',
-  styleUrl: 'speech-to-text.scss',
+  styleUrls: ['speech-to-text.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonSpeechToText {
+  @AttachInternals() internals!: ElementInternals;
+  @Prop({ reflect: true }) name = '';
+  @Prop() required = false;
+  @Prop() invalid = false;
+  @Prop() errorText = '';
+  private initialField?: ReturnType<EonSpeechToText['fieldSnapshot']>;
+  private fieldSnapshot() { return { value: this.value }; }
+  formResetCallback() {
+    if (this.initialField) Object.assign(this, this.initialField);
+    this.syncSubmission();
+  }
+  private syncSubmission() {
+    this.initialField ??= this.fieldSnapshot();
+    syncField(this.internals, this, [this.value]);
+  }
+  componentDidRender() { this.syncSubmission(); }
   @Prop() label = 'Use voice recognition';
   @Prop() startText = 'Start listening';
   @Prop() stopText = 'Stop listening';
@@ -250,7 +268,15 @@ export class EonSpeechToText {
           </div>
           {this.showTranscript ? (
             <div class={{ transcript: true, listening: this.listening && this.animation }} part="transcript">
-              {transcript ? <span>{transcript}</span> : <span class="hint">{this.hint}</span>}
+              {this.listening ? <span>{transcript || this.hint}</span> :
+                <textarea aria-label="Edit transcript" rows={3} placeholder="Type or dictate your message"
+                  value={this.value} disabled={this.disabled} maxLength={this.maxLength > 0 ? this.maxLength : undefined}
+                  onInput={event => {
+                    this.value = (event.target as HTMLTextAreaElement).value;
+                    this.interimText = '';
+                    this.syncSubmission();
+                    this.eonResult.emit({value:this.value, final:true});
+                  }}/>}
             </div>
           ) : null}
           {this.showOptions ? (
@@ -295,12 +321,12 @@ export class EonSpeechToText {
             </div>
           ) : null}
           <div class="footer">
-            <span class="status">
+            <span class="status" role="status" aria-live="polite">
               {this.listening ? `Listening - ${this.activeLanguage}` : this.supported ? `Idle - ${this.activeLanguage}` : 'Unavailable'}
-              {this.maxLength > 0 ? ` Â· ${transcript.length}/${this.maxLength}` : ''}
+              {this.maxLength > 0 ? ` · ${transcript.length}/${this.maxLength}` : ''}
             </span>
             {this.showClearButton ? (
-              <button type="button" class="clear" part="clear-button" disabled={!this.value && !this.interimText} onClick={() => this.clear()}>
+              <button type="button" class="clear" part="clear-button" disabled={this.disabled || (!this.value && !this.interimText)} onClick={() => this.clear()}>
                 Clear
               </button>
             ) : null}

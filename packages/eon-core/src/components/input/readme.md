@@ -9,13 +9,16 @@
 
 | Property           | Attribute            | Description | Type                                          | Default     |
 | ------------------ | -------------------- | ----------- | --------------------------------------------- | ----------- |
+| `autocomplete`     | `autocomplete`       |             | `string`                                      | `''`        |
 | `disabled`         | `disabled`           |             | `boolean`                                     | `false`     |
 | `errorText`        | `error-text`         |             | `string`                                      | `''`        |
 | `helpText`         | `help-text`          |             | `string`                                      | `''`        |
 | `invalid`          | `invalid`            |             | `boolean`                                     | `false`     |
 | `label`            | `label`              |             | `string`                                      | `''`        |
 | `maxLength`        | `max-length`         |             | `number \| undefined`                         | `undefined` |
+| `minLength`        | `min-length`         |             | `number \| undefined`                         | `undefined` |
 | `name`             | `name`               |             | `string`                                      | `''`        |
+| `pattern`          | `pattern`            |             | `string \| undefined`                         | `undefined` |
 | `placeholder`      | `placeholder`        |             | `string`                                      | `''`        |
 | `readOnly`         | `read-only`          |             | `boolean`                                     | `false`     |
 | `required`         | `required`           |             | `boolean`                                     | `false`     |

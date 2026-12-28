@@ -1,8 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { asPercent } from '../shared/helpers';
+import { EonButton } from './button';
 
-describe('shared helper', () => {
-  it('clamps percent values', () => {
-    expect(asPercent(150)).toBe(100);
+describe('EonButton', () => {
+  it('has default values', () => {
+    const component = new EonButton();
+    expect(component.disabled).toBe(false);
+    expect(component.loading).toBe(false);
   });
+
+  it('sets disabled property', () => {
+    const component = new EonButton();
+    component.disabled = true;
+    expect(component.disabled).toBe(true);
+  });
+
+  it('sets loading property', () => {
+    const component = new EonButton();
+    component.loading = true;
+    expect(component.loading).toBe(true);
+  });
+
 });

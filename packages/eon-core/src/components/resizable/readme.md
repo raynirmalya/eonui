@@ -31,6 +31,13 @@
 | `eonResize` |             | `CustomEvent<{ width: number; height: number; }>` |
 
 
+## Slots
+
+| Slot | Description      |
+| ---- | ---------------- |
+|      | The default slot |
+
+
 ## Shadow Parts
 
 | Part           | Description |

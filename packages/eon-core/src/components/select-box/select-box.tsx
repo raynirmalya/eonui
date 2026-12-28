@@ -1,4 +1,5 @@
-import { Component, Element, Event, EventEmitter, h, Host, Prop, State } from '@stencil/core';
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Element, Event, EventEmitter, h, Host, Prop, State } from '@stencil/core';
 import { renderChevronIcon, renderCloseIcon } from '../shared/icons';
 import { createOutsidePointerHandler } from '@eonui/a11y';
 import { createId } from '@eonui/utils';
@@ -6,10 +7,23 @@ import { filterLabeledOptions, groupOptions, parseLabeledOptions, type EonSearch
 
 @Component({
   tag: 'eon-select-box',
-  styleUrl: 'select-box.scss',
+  styleUrls: ['select-box.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonSelectBox {
+  @AttachInternals() internals!: ElementInternals;
+  @Prop({ reflect: true }) name = '';
+  private initialField?: ReturnType<EonSelectBox['fieldSnapshot']>;
+  private fieldSnapshot() { return { value: this.value }; }
+  formResetCallback() {
+    if (this.initialField) Object.assign(this, this.initialField);
+    this.syncSubmission();
+  }
+  private syncSubmission() {
+    this.initialField ??= this.fieldSnapshot();
+    syncField(this.internals, this, [this.value]);
+  }
   @Element() host!: HTMLElement;
   @Prop() label = '';
   @Prop() items = '';
@@ -63,6 +77,7 @@ export class EonSelectBox {
   }
 
   componentDidRender() {
+    this.syncSubmission();
     if (this.opened && this.searchEnabled && this.searchInput && document.activeElement !== this.searchInput) {
       this.searchInput.focus();
       this.searchInput.select();
@@ -152,6 +167,7 @@ export class EonSelectBox {
       this.activeIndex = options.length - 1;
     } else if (event.key === 'Enter') {
       if (!this.opened) {
+        event.preventDefault();
         this.setOpened(true);
         return;
       }
@@ -182,16 +198,16 @@ export class EonSelectBox {
         <label class="field" part="base">
           {this.label ? <span class="label" id={`${this.inputId}-label`}>{this.label}</span> : null}
           <div class={{ trigger: true, disabled: this.disabled, readonly: this.readOnly, invalid: this.invalid }}>
-            <button
-              id={this.inputId}
-              type="button"
-              class="control"
+            <div class="control"
               part="control"
+               >
+            <button class="field-trigger" id={this.inputId}
+              type="button"
               disabled={this.disabled}
               aria-expanded={String(this.opened)}
               aria-haspopup="listbox"
               aria-controls={this.listboxId}
-              aria-labelledby={this.label ? `${this.inputId}-label` : undefined}
+              aria-label={[this.label, (this.displayValue) || this.placeholder || 'Choose options'].filter(Boolean).join(' ')}
               aria-describedby={describedBy}
               aria-invalid={this.invalid ? 'true' : 'false'}
               aria-activedescendant={active ? `${this.listboxId}-${active.value}` : undefined}
@@ -201,14 +217,14 @@ export class EonSelectBox {
                 }
               }}
               onKeyDown={(event: KeyboardEvent) => this.onKeyDown(event)}
-            >
+            ></button>
               <span class={{ value: true, placeholder: !this.displayValue }}>{this.displayValue || this.placeholder}</span>
               <span class="icons">
                 {this.showClearButton && this.value && !this.readOnly ? (
                   <span
-                    class="icon clear"
+                    class="icon clear" aria-label="Clear selection"
                     role="button"
-                    tabindex={0}
+                    tabindex={this.disabled?-1:0}
                     onClick={(event) => {
                       event.stopPropagation();
                       this.updateValue('');
@@ -230,16 +246,16 @@ export class EonSelectBox {
                   </span>
                 ) : null}
               </span>
-            </button>
+            </div>
           </div>
           {this.opened ? (
-            <div class="panel" id={this.listboxId} part="panel" role="listbox">
+            <div class="panel" part="panel">
               {this.searchEnabled ? (
                 <input
                   class="search"
                   type="search"
                   part="search"
-                  placeholder="Search"
+                  aria-label="Search options" placeholder="Search"
                   value={this.query}
                   ref={(element) => (this.searchInput = element as HTMLInputElement)}
                   onInput={(event) => {
@@ -250,6 +266,7 @@ export class EonSelectBox {
                 />
               ) : null}
               <div class="options">
+                <div id={this.listboxId} role="listbox" aria-label={this.label || this.placeholder || 'Available options'}>
                 {groupedOptions.map((group) => (
                   <div class="group">
                     {group.label ? <div class="group-label">{group.label}</div> : null}
@@ -275,6 +292,7 @@ export class EonSelectBox {
                     ))}
                   </div>
                 ))}
+              </div>
                 {!options.length && !this.canCreateCustomValue ? (
                   <div class="empty">
                     {this.query.trim().length < this.minSearchLength && !this.showDataBeforeSearch

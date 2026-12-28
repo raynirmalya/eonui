@@ -81,7 +81,7 @@
 .week-number {
   display: grid;
   place-items: center;
-  color: var(--eon-semantic-text-tertiary);
+  color: var(--eon-semantic-text-secondary);
   font-size: 0.78rem;
   font-weight: 600;
 }
@@ -91,7 +91,7 @@
   border: none;
   border-radius: 0.7rem;
   background: transparent;
-  color: var(--eon-semantic-text-tertiary);
+  color: var(--eon-semantic-text-secondary);
   font: inherit;
   cursor: pointer;
 }

@@ -20,8 +20,10 @@
 | `locale`          | `locale`            |             | `string`                                                                                       | `'en-US'`                  |
 | `max`             | `max`               |             | `number`                                                                                       | `Number.POSITIVE_INFINITY` |
 | `min`             | `min`               |             | `number`                                                                                       | `Number.NEGATIVE_INFINITY` |
+| `name`            | `name`              |             | `string`                                                                                       | `''`                       |
 | `placeholder`     | `placeholder`       |             | `string`                                                                                       | `''`                       |
 | `readOnly`        | `read-only`         |             | `boolean`                                                                                      | `false`                    |
+| `required`        | `required`          |             | `boolean`                                                                                      | `false`                    |
 | `showClearButton` | `show-clear-button` |             | `boolean`                                                                                      | `false`                    |
 | `showSpinButtons` | `show-spin-buttons` |             | `boolean`                                                                                      | `true`                     |
 | `step`            | `step`              |             | `number`                                                                                       | `1`                        |

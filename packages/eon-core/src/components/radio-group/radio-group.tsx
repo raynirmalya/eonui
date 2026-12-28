@@ -1,14 +1,28 @@
-import { Component, Event, EventEmitter, h, Host, Prop, State, Watch } from '@stencil/core';
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Event, EventEmitter, h, Host, Prop, State, Watch } from '@stencil/core';
 import { createId } from '@eonui/utils';
 import { parseLabeledOptions } from '../shared/helpers';
 import type { EonOrientation } from '../shared/types';
 
 @Component({
   tag: 'eon-radio-group',
-  styleUrl: 'radio-group.scss',
+  styleUrls: ['radio-group.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonRadioGroup {
+  @AttachInternals() internals!: ElementInternals;
+  private initialField?: ReturnType<EonRadioGroup['fieldSnapshot']>;
+  private fieldSnapshot() { return { value: this.value }; }
+  formResetCallback() {
+    if (this.initialField) Object.assign(this, this.initialField);
+    this.syncSubmission();
+  }
+  private syncSubmission() {
+    this.initialField ??= this.fieldSnapshot();
+    syncField(this.internals, this, [this.value]);
+  }
+  componentDidRender() { this.syncSubmission(); }
   @Prop() label = '';
   @Prop() items = '';
   @Prop({ mutable: true }) value = '';
@@ -19,7 +33,7 @@ export class EonRadioGroup {
   @Prop() invalid = false;
   @Prop() helpText = '';
   @Prop() errorText = '';
-  @Prop() name = '';
+  @Prop({ reflect: true }) name = '';
   @Prop() ariaLabel = '';
   @Prop() ariaDescription = '';
   @Prop() showDescriptions = true;

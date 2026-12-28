@@ -1,4 +1,5 @@
-import { Component, Element, Event, EventEmitter, h, Host, Prop, State } from '@stencil/core';
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Element, Event, EventEmitter, h, Host, Prop, State } from '@stencil/core';
 import { renderChevronIcon, renderCloseIcon } from '../shared/icons';
 import { createOutsidePointerHandler } from '@eonui/a11y';
 import { createId } from '@eonui/utils';
@@ -6,10 +7,23 @@ import { filterLabeledOptions, groupOptions, parseLabeledOptions, type LabeledOp
 
 @Component({
   tag: 'eon-lookup',
-  styleUrl: 'lookup.scss',
+  styleUrls: ['lookup.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonLookup {
+  @AttachInternals() internals!: ElementInternals;
+  @Prop({ reflect: true }) name = '';
+  private initialField?: ReturnType<EonLookup['fieldSnapshot']>;
+  private fieldSnapshot() { return { value: this.value }; }
+  formResetCallback() {
+    if (this.initialField) Object.assign(this, this.initialField);
+    this.syncSubmission();
+  }
+  private syncSubmission() {
+    this.initialField ??= this.fieldSnapshot();
+    syncField(this.internals, this, [this.value]);
+  }
   @Element() host!: HTMLElement;
   @Prop() label = '';
   @Prop() heading = 'Select item';
@@ -62,6 +76,7 @@ export class EonLookup {
   }
 
   componentDidRender() {
+    this.syncSubmission();
     if (this.opened && this.searchEnabled && this.searchInput && document.activeElement !== this.searchInput) {
       this.searchInput.focus();
       this.searchInput.select();
@@ -142,6 +157,7 @@ export class EonLookup {
       this.moveActive(-1);
     } else if (event.key === 'Enter') {
       if (!this.opened) {
+        event.preventDefault();
         this.setOpened(true);
         return;
       }
@@ -173,10 +189,7 @@ export class EonLookup {
       <Host>
         <div class="field" part="base">
           {this.label ? <span class="label" id={`${this.inputId}-label`}>{this.label}</span> : null}
-          <button
-            id={this.inputId}
-            type="button"
-            class={{
+          <div class={{
               trigger: true,
               open: this.opened,
               invalid: isInvalid,
@@ -184,11 +197,14 @@ export class EonLookup {
               disabled: this.disabled
             }}
             part="control"
+             >
+            <button class="field-trigger" id={this.inputId}
+            type="button"
             disabled={this.disabled}
             aria-expanded={String(this.opened)}
             aria-haspopup="dialog"
             aria-controls={this.listboxId}
-            aria-labelledby={this.label ? `${this.inputId}-label` : undefined}
+            aria-label={[this.label, (this.displayValue) || this.placeholder || 'Choose options'].filter(Boolean).join(' ')}
             aria-describedby={describedBy || undefined}
             aria-invalid={isInvalid ? 'true' : 'false'}
             aria-readonly={this.readOnly ? 'true' : undefined}
@@ -199,14 +215,14 @@ export class EonLookup {
               }
             }}
             onKeyDown={(event: KeyboardEvent) => this.onKeyDown(event)}
-          >
+          ></button>
             <span class={{ value: true, placeholder: !this.displayValue }}>{this.displayValue || this.placeholder}</span>
             <span class="icons">
               {this.showClearButton && this.value && !this.readOnly ? (
                 <span
-                  class="icon clear"
+                  class="icon clear" aria-label="Clear selection"
                   role="button"
-                  tabindex={0}
+                  tabindex={this.disabled?-1:0}
                   onClick={(event) => {
                     event.stopPropagation();
                     this.clearValue();
@@ -228,7 +244,7 @@ export class EonLookup {
                 </span>
               ) : null}
             </span>
-          </button>
+          </div>
           {this.helpText ? <div id={this.helpTextId} part="help-text" class="help-text">{this.helpText}</div> : null}
           {this.errorText ? <div id={this.errorTextId} part="error-text" class="error-text">{this.errorText}</div> : null}
         </div>
@@ -247,7 +263,7 @@ export class EonLookup {
               <div class="search-wrap">
                 <input
                   type="search"
-                  placeholder={this.searchPlaceholder}
+                  aria-label={this.searchPlaceholder || "Search options"} placeholder={this.searchPlaceholder}
                   value={this.query}
                   ref={(element) => (this.searchInput = element as HTMLInputElement)}
                   onInput={(event) => {

@@ -11,9 +11,13 @@
 | ------------------- | ---------------------- | ----------- | ------------------------ | ---------- |
 | `disabled`          | `disabled`             |             | `boolean`                | `false`    |
 | `disabledDates`     | `disabled-dates`       |             | `string`                 | `''`       |
+| `errorText`         | `error-text`           |             | `string`                 | `''`       |
 | `firstDayOfWeek`    | `first-day-of-week`    |             | `number`                 | `0`        |
+| `invalid`           | `invalid`              |             | `boolean`                | `false`    |
 | `max`               | `max`                  |             | `string`                 | `''`       |
 | `min`               | `min`                  |             | `string`                 | `''`       |
+| `name`              | `name`                 |             | `string`                 | `''`       |
+| `required`          | `required`             |             | `boolean`                | `false`    |
 | `selectWeekOnClick` | `select-week-on-click` |             | `boolean`                | `false`    |
 | `selectionMode`     | `selection-mode`       |             | `"multiple" \| "single"` | `'single'` |
 | `showTodayButton`   | `show-today-button`    |             | `boolean`                | `false`    |

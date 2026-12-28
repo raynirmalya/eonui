@@ -72,6 +72,15 @@ Type: `Promise<void>`
 
 
 
+## Slots
+
+| Slot         | Description      |
+| ------------ | ---------------- |
+|              | The default slot |
+| `"footer"`   |                  |
+| `"subtitle"` |                  |
+
+
 ## Shadow Parts
 
 | Part         | Description |

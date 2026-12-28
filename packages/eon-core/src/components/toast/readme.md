@@ -31,7 +31,7 @@
 
 | Event     | Description | Type                                                                 |
 | --------- | ----------- | -------------------------------------------------------------------- |
-| `eonHide` |             | `CustomEvent<{ reason: "timeout" \| "dismiss" \| "programmatic"; }>` |
+| `eonHide` |             | `CustomEvent<{ reason: "dismiss" \| "programmatic" \| "timeout"; }>` |
 | `eonShow` |             | `CustomEvent<void>`                                                  |
 
 
@@ -45,7 +45,7 @@
 
 | Name     | Type                                       | Description |
 | -------- | ------------------------------------------ | ----------- |
-| `reason` | `"timeout" \| "dismiss" \| "programmatic"` |             |
+| `reason` | `"dismiss" \| "programmatic" \| "timeout"` |             |
 
 #### Returns
 
@@ -62,6 +62,14 @@ Type: `Promise<void>`
 Type: `Promise<void>`
 
 
+
+
+## Slots
+
+| Slot        | Description      |
+| ----------- | ---------------- |
+|             | The default slot |
+| `"actions"` |                  |
 
 
 ## Shadow Parts

@@ -22,6 +22,7 @@
 | `required`      | `required`       |             | `boolean`              | `false` |
 | `size`          | `size`           |             | `"lg" \| "md" \| "sm"` | `'md'`  |
 | `threeState`    | `three-state`    |             | `boolean`              | `false` |
+| `value`         | `value`          |             | `string`               | `'on'`  |
 
 
 ## Events
@@ -29,6 +30,13 @@
 | Event       | Description | Type                                                         |
 | ----------- | ----------- | ------------------------------------------------------------ |
 | `eonChange` |             | `CustomEvent<{ checked: boolean; indeterminate: boolean; }>` |
+
+
+## Slots
+
+| Slot | Description      |
+| ---- | ---------------- |
+|      | The default slot |
 
 
 ## Shadow Parts

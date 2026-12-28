@@ -95,8 +95,6 @@ input:checked + .thumb {
   transform: translateX(1.25rem);
 }
 
-input:checked,
-input:checked + .thumb,
 .track:has(input:checked) {
   background: var(--eon-semantic-action-primaryBg);
 }

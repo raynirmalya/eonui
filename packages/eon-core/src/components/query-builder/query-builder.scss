@@ -1,0 +1,54 @@
+:host {
+  display: grid;
+}
+
+.control {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--eon-semantic-text-secondary);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.query-builder {
+  display: grid;
+  gap: 0.5rem;
+  min-height: var(--eon-component-field-height);
+  padding: 1rem;
+  border: 1px solid var(--eon-semantic-border-default);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: var(--eon-semantic-shadow-soft);
+}
+
+.query-builder:focus-within {
+  outline: none;
+  border-color: rgba(59, 130, 246, 0.34);
+  box-shadow: 0 0 0 4px var(--eon-semantic-focus-ring), var(--eon-semantic-shadow-hover);
+}
+
+.query-builder.invalid {
+  border-color: rgba(220, 38, 38, 0.5);
+  box-shadow: 0 0 0 4px rgba(254, 226, 226, 0.8);
+}
+
+.query-builder.readonly {
+  background: rgba(248, 250, 252, 0.9);
+  color: var(--eon-semantic-text-secondary);
+}
+
+.help-text {
+  font-size: 0.82rem;
+  color: var(--eon-semantic-text-tertiary);
+}
+
+.error-text {
+  font-size: 0.82rem;
+  color: rgb(185, 28, 28);
+}

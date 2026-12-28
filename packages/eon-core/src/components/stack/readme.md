@@ -13,6 +13,13 @@
 | `gap`    | `gap`     |             | `string`                                    | `'1rem'`    |
 
 
+## Slots
+
+| Slot | Description      |
+| ---- | ---------------- |
+|      | The default slot |
+
+
 ## Shadow Parts
 
 | Part     | Description |

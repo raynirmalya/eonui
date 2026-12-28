@@ -1,4 +1,5 @@
-import { Component, Element, Event, EventEmitter, h, Host, Prop, State, Watch } from '@stencil/core';
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Element, Event, EventEmitter, h, Host, Prop, State, Watch } from '@stencil/core';
 import { renderChevronIcon } from '../shared/icons';
 import { createOutsidePointerHandler } from '@eonui/a11y';
 import { createId } from '@eonui/utils';
@@ -31,10 +32,24 @@ function displayColor(hex: string, alpha: number, editAlpha: boolean): string {
 
 @Component({
   tag: 'eon-color-box',
-  styleUrl: 'color-box.scss',
+  styleUrls: ['color-box.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonColorBox {
+  @AttachInternals() internals!: ElementInternals;
+  @Prop({ reflect: true }) name = '';
+  private initialField?: ReturnType<EonColorBox['fieldSnapshot']>;
+  private fieldSnapshot() { return { value: this.value }; }
+  formResetCallback() {
+    if (this.initialField) Object.assign(this, this.initialField);
+    this.syncSubmission();
+  }
+  private syncSubmission() {
+    this.initialField ??= this.fieldSnapshot();
+    syncField(this.internals, this, [this.value]);
+  }
+  componentDidRender() { this.syncSubmission(); }
   @Element() host!: HTMLElement;
   @Prop() label = '';
   @Prop({ mutable: true }) value = '#f05b41';
@@ -117,6 +132,7 @@ export class EonColorBox {
             class={{ trigger: true, invalid: this.invalid }}
             part="trigger"
             disabled={this.disabled}
+            aria-label={[this.label || 'Color', displayValue].join(': ')}
             aria-haspopup="dialog"
             aria-expanded={String(this.open)}
             aria-required={this.required ? 'true' : undefined}
@@ -175,7 +191,7 @@ export class EonColorBox {
             ) : null}
             <input
               class="color-input"
-              part="color-input"
+              part="color-input" aria-label="Choose color"
               type="color"
               value={this.workingHex}
               onInput={(event) => {

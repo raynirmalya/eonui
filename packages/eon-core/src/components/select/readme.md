@@ -7,16 +7,18 @@
 
 ## Properties
 
-| Property    | Attribute    | Description | Type      | Default |
-| ----------- | ------------ | ----------- | --------- | ------- |
-| `disabled`  | `disabled`   |             | `boolean` | `false` |
-| `errorText` | `error-text` |             | `string`  | `''`    |
-| `helpText`  | `help-text`  |             | `string`  | `''`    |
-| `invalid`   | `invalid`    |             | `boolean` | `false` |
-| `label`     | `label`      |             | `string`  | `''`    |
-| `options`   | `options`    |             | `string`  | `''`    |
-| `required`  | `required`   |             | `boolean` | `false` |
-| `value`     | `value`      |             | `string`  | `''`    |
+| Property      | Attribute     | Description | Type      | Default |
+| ------------- | ------------- | ----------- | --------- | ------- |
+| `disabled`    | `disabled`    |             | `boolean` | `false` |
+| `errorText`   | `error-text`  |             | `string`  | `''`    |
+| `helpText`    | `help-text`   |             | `string`  | `''`    |
+| `invalid`     | `invalid`     |             | `boolean` | `false` |
+| `label`       | `label`       |             | `string`  | `''`    |
+| `name`        | `name`        |             | `string`  | `''`    |
+| `options`     | `options`     |             | `string`  | `''`    |
+| `placeholder` | `placeholder` |             | `string`  | `''`    |
+| `required`    | `required`    |             | `boolean` | `false` |
+| `value`       | `value`       |             | `string`  | `''`    |
 
 
 ## Events

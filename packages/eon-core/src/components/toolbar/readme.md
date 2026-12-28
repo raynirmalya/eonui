@@ -18,6 +18,15 @@
 | `wrap`            | `wrap`             |             | `boolean`                                         | `true`            |
 
 
+## Slots
+
+| Slot      | Description      |
+| --------- | ---------------- |
+|           | The default slot |
+| `"end"`   |                  |
+| `"start"` |                  |
+
+
 ## Shadow Parts
 
 | Part       | Description |

@@ -13,6 +13,14 @@
 | `heading`     | `heading`     |             | `string` | `''`    |
 
 
+## Slots
+
+| Slot        | Description      |
+| ----------- | ---------------- |
+|             | The default slot |
+| `"actions"` |                  |
+
+
 ## Shadow Parts
 
 | Part        | Description |

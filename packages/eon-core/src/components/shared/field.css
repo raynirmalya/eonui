@@ -1,0 +1,124 @@
+:host {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  --field-focus: var(--eon-field-focus, #4265e9);
+  --field-error: var(--eon-field-error, #bf324b);
+  font-variant-numeric: tabular-nums;
+}
+:host([hidden]),
+[hidden] {
+  display: none !important;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+:where(input, select, textarea, button) {
+  font: inherit;
+  min-inline-size: 0;
+}
+:where(button, select, summary):not(:disabled) {
+  cursor: pointer;
+}
+:is(
+  input,
+  select,
+  textarea,
+  button,
+  [tabindex],
+  [contenteditable]
+):focus-visible {
+  outline: 2px solid var(--field-focus);
+  outline-offset: 3px;
+}
+:host(:focus-within) [part~="label"] {
+  color: var(--field-focus);
+}
+:host(:user-invalid)
+  :is([part~="control"], [part~="trigger"], [part~="dropzone"]),
+[aria-invalid="true"] {
+  border-color: var(--field-error);
+}
+:host(:disabled) {
+  opacity: 0.64;
+  pointer-events: none;
+}
+:where([part~="help-text"], [part~="error-text"], [part~="label"], .label) {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+:where(input, textarea) {
+  caret-color: var(--field-focus);
+}
+@media (pointer: coarse) {
+  button:not([role="gridcell"]):not(.day):not(.handle) {
+    min-block-size: 2.5rem;
+  }
+  input:not([type="range"], [type="radio"], [type="checkbox"]),
+  textarea,
+  select {
+    font-size: max(1rem, 16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+@media (forced-colors: active) {
+  button,
+  input,
+  select,
+  textarea {
+    border: 1px solid ButtonText;
+  }
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+  }
+}
+
+:where(input, textarea)::placeholder {
+  color: var(--eon-field-placeholder, #63718a);
+  opacity: 1;
+}
+:where([part~="control"], [part~="trigger"], [part~="dropzone"]) {
+  transition:
+    border-color 0.16s,
+    box-shadow 0.16s,
+    background-color 0.16s;
+}
+:host(:focus-within)
+  :where([part~="control"], [part~="trigger"], [part~="dropzone"]) {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--field-focus) 14%, transparent);
+}
+:where([part~="label"]) {
+  font-weight: 600;
+  letter-spacing: 0.005em;
+}
+:where([part~="error-text"]) {
+  color: var(--field-error);
+}
+
+:host
+  :is(.field, .slider, .label-row, label)
+  > .label:not([part~="indicator"]) {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
+  text-transform: none;
+  letter-spacing: normal;
+}
+input[type="file"]::file-selector-button {
+  border: 0;
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.7rem;
+  background: #e9efff;
+  color: #2043ad;
+  font-weight: 600;
+  cursor: pointer;
+}

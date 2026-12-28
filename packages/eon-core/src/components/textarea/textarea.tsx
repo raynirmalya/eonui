@@ -1,12 +1,26 @@
-import { Component, Element, Event, EventEmitter, h, Host, Prop } from '@stencil/core';
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Element, Event, EventEmitter, h, Host, Prop } from '@stencil/core';
 import { createId } from '@eonui/utils';
 
 @Component({
   tag: 'eon-textarea',
-  styleUrl: 'textarea.scss',
+  styleUrls: ['textarea.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonTextarea {
+  @AttachInternals() internals!: ElementInternals;
+  @Prop({ reflect: true }) name = '';
+  private initialField?: ReturnType<EonTextarea['fieldSnapshot']>;
+  private fieldSnapshot() { return { value: this.value }; }
+  formResetCallback() {
+    if (this.initialField) Object.assign(this, this.initialField);
+    this.syncSubmission();
+  }
+  private syncSubmission() {
+    this.initialField ??= this.fieldSnapshot();
+    syncField(this.internals, this, [this.value]);
+  }
   @Element() host!: HTMLElement;
   @Prop() label = '';
   @Prop({ mutable: true }) value = '';
@@ -18,6 +32,7 @@ export class EonTextarea {
   @Prop() readOnly = false;
   @Prop() required = false;
   @Prop() invalid = false;
+  @Prop() maxRows = 0;
   @Prop() autoResize = false;
   @Prop() maxLength?: number;
   @Prop() showCount = false;
@@ -34,6 +49,7 @@ export class EonTextarea {
   }
 
   componentDidRender() {
+    this.syncSubmission();
     this.syncHeight();
   }
 
@@ -44,12 +60,19 @@ export class EonTextarea {
   };
 
   private syncHeight() {
-    if (!this.autoResize || !this.textarea) {
+    if (!this.textarea) return;
+    if (!this.autoResize) {
+      this.textarea.style.removeProperty('height');
+      this.textarea.style.removeProperty('overflow-y');
       return;
     }
 
     this.textarea.style.height = 'auto';
-    this.textarea.style.height = `${this.textarea.scrollHeight}px`;
+    const style = getComputedStyle(this.textarea);
+    const line = parseFloat(style.lineHeight) || 20;
+    const limit = this.maxRows > 0 ? Math.max(this.rows, this.maxRows) * line + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + 2 : Infinity;
+    this.textarea.style.height = Math.min(limit, this.textarea.scrollHeight + 2) + 'px';
+    this.textarea.style.overflowY = this.textarea.scrollHeight > limit ? 'auto' : 'hidden';
   }
 
   render() {
@@ -94,3 +117,5 @@ export class EonTextarea {
     );
   }
 }
+
+export { EonTextarea as Textarea };

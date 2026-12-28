@@ -1,4 +1,10 @@
-import { Component, Element, Event, EventEmitter, Method, Prop, State, Watch, h, Host } from '@stencil/core';
+import DOMPurify from 'dompurify';
+const clean = (html: string) => DOMPurify.sanitize(html, {
+  USE_PROFILES: { html: true }, FORBID_TAGS: ['style','form','input','button','textarea','select','base','link','meta','iframe','object','embed'],
+  FORBID_ATTR: ['style','srcset'], SANITIZE_NAMED_PROPS: true
+});
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Element, Event, EventEmitter, Method, Prop, State, Watch, h, Host } from '@stencil/core';
 
 const defaultValue = `
 <h1>Formatted Text Editor (HTML Editor)</h1>
@@ -13,10 +19,29 @@ const defaultValue = `
 
 @Component({
   tag: 'eon-html-editor',
-  styleUrl: 'html-editor.scss',
+  styleUrls: ['html-editor.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonHtmlEditor {
+  @AttachInternals() internals!: ElementInternals;
+  @Prop({ reflect: true }) name = '';
+  @Prop() required = false;
+  @Prop() invalid = false;
+  @Prop() errorText = '';
+  private initialField?: ReturnType<EonHtmlEditor['fieldSnapshot']>;
+  private fieldSnapshot() { return { value: this.value }; }
+  formResetCallback() {
+    this.sourceMode=false; this.insertion=null;
+    if (this.initialField) Object.assign(this, this.initialField);
+    this.syncValue(this.value);
+    this.syncSubmission();
+  }
+  private syncSubmission() {
+    this.initialField ??= this.fieldSnapshot();
+    syncField(this.internals, this, [clean(this.value)]);
+  }
+  componentDidRender() { this.syncSubmission(); }
   @Element() host!: HTMLElement;
   @Prop({ mutable: true }) value = defaultValue;
   @Prop() placeholder = 'Start writing...';
@@ -37,6 +62,8 @@ export class EonHtmlEditor {
 
   @Watch('value')
   syncValue(nextValue: string) {
+    if (this.sourceMode) return;
+    nextValue = clean(nextValue);
     this.html = nextValue;
     if (this.editor && this.editor.innerHTML !== nextValue) {
       this.editor.innerHTML = nextValue;
@@ -44,7 +71,7 @@ export class EonHtmlEditor {
   }
 
   componentWillLoad() {
-    this.html = this.value;
+    this.html = clean(this.value);
   }
 
   @Method()
@@ -64,11 +91,16 @@ export class EonHtmlEditor {
 
   @Method()
   async toggleSourceView(): Promise<void> {
+    this.insertion=null;
+    if (this.sourceMode) {
+      this.html = clean(this.html);
+      this.value = this.html;
+    }
     this.sourceMode = !this.sourceMode;
   }
 
   private syncFromEditor() {
-    this.html = this.editor?.innerHTML ?? '';
+    this.html = clean(this.editor?.innerHTML ?? '');
     this.value = this.html;
     this.eonChange.emit({ value: this.html });
   }
@@ -83,12 +115,52 @@ export class EonHtmlEditor {
     this.syncFromEditor();
   }
 
-  private insertLink() {
-    this.applyCommand('createLink', 'https://eon-ui.dev/docs');
+  @State() insertion: 'link' | 'image' | null = null;
+  @State() addressError = '';
+  private address?: HTMLInputElement;
+  private description?: HTMLInputElement;
+  private savedRange?: Range;
+  private beginInsert(kind: 'link' | 'image') {
+    const selection = window.getSelection();
+    this.savedRange = selection?.rangeCount && this.editor?.contains(selection.anchorNode)
+      ? selection.getRangeAt(0).cloneRange() : undefined;
+    this.addressError = '';
+    this.insertion = kind;
+    requestAnimationFrame(() => this.address?.focus());
   }
-
-  private insertImage() {
-    this.applyCommand('insertHTML', '<figure><img src="https://placehold.co/640x320/e2e8f0/0f172a?text=Eon+Media" alt="Inserted media" /></figure>');
+  private confirmInsert() {
+    if (this.disabled || this.readOnly || this.sourceMode) return;
+    let url: URL;
+    try {
+      url = new URL(this.address?.value.trim() || '');
+      if (url.protocol !== 'https:') throw new Error();
+    } catch {
+      this.addressError = 'Enter a full https:// address.';
+      this.address?.focus();
+      return;
+    }
+    const text = this.description?.value.trim();
+    if (this.insertion === 'image' && !text) {
+      this.addressError = 'Describe this image for screen readers.';
+      this.description?.focus();
+      return;
+    }
+    this.editor?.focus();
+    const selection = window.getSelection();
+    if (this.savedRange && this.editor?.contains(this.savedRange.commonAncestorContainer)) {
+      selection?.removeAllRanges();
+      selection?.addRange(this.savedRange);
+    }
+    const node = document.createElement(this.insertion === 'image' ? 'img' : 'a');
+    if (node instanceof HTMLImageElement) {
+      node.src = url.href;
+      node.alt = text || '';
+    } else {
+      node.href = url.href;
+      node.textContent = text || selection?.toString() || url.href;
+    }
+    this.applyCommand('insertHTML', node.outerHTML);
+    this.insertion = null;
   }
 
   private insertCodeBlock() {
@@ -110,7 +182,9 @@ export class EonHtmlEditor {
   }
 
   private get plainText(): string {
-    return (this.sourceMode ? this.html.replace(/<[^>]+>/g, ' ') : this.editor?.innerText ?? '').trim();
+    const template=document.createElement('template');
+    template.innerHTML=clean(this.html).replace(/<\/(p|li|h[1-6]|div)>|<br\s*\/?>/gi,' ');
+    return (template.content.textContent || '').replace(/\s+/g,' ').trim();
   }
 
   private get textLength(): number {
@@ -118,7 +192,8 @@ export class EonHtmlEditor {
   }
 
   private get wordCount(): number {
-    return this.plainText ? this.plainText.split(/\s+/).length : 0;
+    const text=this.plainText;
+    return text ? text.split(/\s+/).length : 0;
   }
 
   render() {
@@ -157,10 +232,10 @@ export class EonHtmlEditor {
                 </div>
               ) : null}
               <div class="group">
-                <button type="button" onClick={() => this.applyCommand('bold')} disabled={locked || this.sourceMode}>B</button>
-                <button type="button" onClick={() => this.applyCommand('italic')} disabled={locked || this.sourceMode}>I</button>
-                <button type="button" onClick={() => this.applyCommand('underline')} disabled={locked || this.sourceMode}>U</button>
-                <button type="button" onClick={() => this.applyCommand('strikeThrough')} disabled={locked || this.sourceMode}>S</button>
+                <button type="button" onClick={() => this.applyCommand('bold')} disabled={locked || this.sourceMode} aria-label="Bold">B</button>
+                <button type="button" onClick={() => this.applyCommand('italic')} disabled={locked || this.sourceMode} aria-label="Italic">I</button>
+                <button type="button" onClick={() => this.applyCommand('underline')} disabled={locked || this.sourceMode} aria-label="Underline">U</button>
+                <button type="button" onClick={() => this.applyCommand('strikeThrough')} disabled={locked || this.sourceMode} aria-label="Strikethrough">S</button>
                 {this.toolbarPreset === 'full' ? <button type="button" onClick={() => this.applyCommand('justifyLeft')} disabled={locked || this.sourceMode}>Left</button> : null}
                 {this.toolbarPreset === 'full' ? <button type="button" onClick={() => this.applyCommand('justifyCenter')} disabled={locked || this.sourceMode}>Center</button> : null}
                 {this.toolbarPreset === 'full' ? <button type="button" onClick={() => this.applyCommand('justifyRight')} disabled={locked || this.sourceMode}>Right</button> : null}
@@ -178,8 +253,8 @@ export class EonHtmlEditor {
                 </select>
                 <button type="button" onClick={() => this.applyCommand('insertUnorderedList')} disabled={locked || this.sourceMode}>List</button>
                 <button type="button" onClick={() => this.applyCommand('insertOrderedList')} disabled={locked || this.sourceMode}>1.</button>
-                {this.toolbarPreset === 'full' ? <button type="button" onClick={() => this.insertLink()} disabled={locked || this.sourceMode}>Link</button> : null}
-                {this.toolbarPreset === 'full' ? <button type="button" onClick={() => this.insertImage()} disabled={locked || this.sourceMode}>Image</button> : null}
+                {this.toolbarPreset === 'full' ? <button type="button" onClick={() => this.beginInsert('link')} disabled={locked || this.sourceMode}>Link</button> : null}
+                {this.toolbarPreset === 'full' ? <button type="button" onClick={() => this.beginInsert('image')} disabled={locked || this.sourceMode}>Image</button> : null}
                 {this.toolbarPreset === 'full' ? <button type="button" onClick={() => this.insertTable()} disabled={locked || this.sourceMode}>Table</button> : null}
                 {this.toolbarPreset === 'full' ? <button type="button" onClick={() => this.insertCodeBlock()} disabled={locked || this.sourceMode}>Code</button> : null}
                 {this.toolbarPreset === 'full' ? <button type="button" onClick={() => this.insertCallout()} disabled={locked || this.sourceMode}>Callout</button> : null}
@@ -187,15 +262,27 @@ export class EonHtmlEditor {
               </div>
               {this.showSourceToggle ? (
                 <div class="group">
-                  <button type="button" class={{ selected: this.sourceMode }} onClick={() => (this.sourceMode = !this.sourceMode)} disabled={this.disabled}>
+                  <button type="button" class={{ selected: this.sourceMode }} onClick={() => void this.toggleSourceView()} disabled={this.disabled}>
                     {this.sourceMode ? 'Preview' : 'HTML'}
                   </button>
                 </div>
               ) : null}
             </div>
           ) : null}
+          {this.insertion && !locked && !this.sourceMode ? (
+            <div class="insert-panel" role="group" aria-label="Insert media" onKeyDown={event=>{
+              if(event.key==='Escape'){ this.insertion=null;this.editor?.focus(); }
+              if(event.key==='Enter' && event.target instanceof HTMLInputElement){ event.preventDefault(); this.confirmInsert(); }
+            }}>
+              <input type="url" aria-label="HTTPS address" placeholder="https://" ref={el=>this.address=el}/>
+              <input aria-label={this.insertion==='image'?'Image description':'Link text'} placeholder={this.insertion==='image'?'Image description':'Link text (optional)'} ref={el=>this.description=el}/>
+              <button type="button" onClick={()=>this.confirmInsert()}>Insert {this.insertion}</button>
+              <button type="button" onClick={()=>{this.insertion=null;this.editor?.focus()}}>Cancel</button>
+              <span role="alert">{this.addressError}</span>
+            </div>
+          ):null}
           {this.sourceMode ? (
-            <textarea
+            <textarea aria-label="HTML source"
               class={{ source: true, disabled: locked }}
               part="editor"
               style={{ minHeight: this.height }}
@@ -204,8 +291,8 @@ export class EonHtmlEditor {
               readOnly={locked}
               onInput={(event) => {
                 this.html = (event.target as HTMLTextAreaElement).value;
-                this.value = this.html;
-                this.eonChange.emit({ value: this.html });
+                this.value = clean(this.html);
+                this.eonChange.emit({ value: this.value });
               }}
             ></textarea>
           ) : (
@@ -214,6 +301,12 @@ export class EonHtmlEditor {
               part="editor"
               style={{ minHeight: this.height }}
               contentEditable={!locked}
+              role="textbox" aria-label="Rich text" aria-multiline="true" aria-readonly={String(locked)}
+              onPaste={event => {
+                event.preventDefault();
+                if (!locked) document.execCommand('insertText', false, event.clipboardData?.getData('text/plain') || '');
+              }}
+              onDrop={event => event.preventDefault()}
               innerHTML={this.html}
               data-placeholder={this.placeholder}
               onInput={() => this.syncFromEditor()}
@@ -221,7 +314,7 @@ export class EonHtmlEditor {
             ></div>
           )}
           <div class="footer" part="footer">
-            <span>{this.textLength} characters{this.showWordCount ? ` Â· ${this.wordCount} words` : ''}</span>
+            <span>{this.textLength} characters{this.showWordCount ? ` · ${this.wordCount} words` : ''}</span>
             <span>{locked ? 'Read only' : this.sourceMode ? 'HTML source' : 'Editable'}</span>
           </div>
         </div>

@@ -16,6 +16,15 @@
 | `variant`  | `variant`  |             | `"ghost" \| "outline" \| "solid"` | `'solid'`  |
 
 
+## Slots
+
+| Slot       | Description      |
+| ---------- | ---------------- |
+|            | The default slot |
+| `"prefix"` |                  |
+| `"suffix"` |                  |
+
+
 ## Shadow Parts
 
 | Part       | Description |

@@ -1,4 +1,5 @@
-import { Component, Event, EventEmitter, h, Host, Prop, State, Watch } from '@stencil/core';
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Event, EventEmitter, h, Host, Prop, State, Watch } from '@stencil/core';
 import { createId } from '@eonui/utils';
 
 function maxDateValue(...values: string[]): string {
@@ -11,10 +12,24 @@ function minDateValue(...values: string[]): string {
 
 @Component({
   tag: 'eon-date-range-box',
-  styleUrl: 'date-range-box.scss',
+  styleUrls: ['date-range-box.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonDateRangeBox {
+  @AttachInternals() internals!: ElementInternals;
+  @Prop({ reflect: true }) name = '';
+  private initialField?: ReturnType<EonDateRangeBox['fieldSnapshot']>;
+  private fieldSnapshot() { return { start: this.start, end: this.end }; }
+  formResetCallback() {
+    if (this.initialField) Object.assign(this, this.initialField);
+    this.syncSubmission();
+  }
+  private syncSubmission() {
+    this.initialField ??= this.fieldSnapshot();
+    syncField(this.internals, this, [this.start, this.end], this.rangeInvalid ? 'Check the date range.' : '');
+  }
+  componentDidRender() { this.syncSubmission(); }
   @Prop() label = '';
   @Prop({ mutable: true }) start = '';
   @Prop({ mutable: true }) end = '';
@@ -214,7 +229,7 @@ export class EonDateRangeBox {
                 placeholder={this.startPlaceholder || undefined}
                 disabled={this.disabled}
                 readOnly={this.readOnly}
-                aria-labelledby={this.label ? `${this.rangeId}-label` : undefined}
+                aria-label={[this.label, this.startLabel].filter(Boolean).join(' ')}
                 aria-describedby={this.descriptionId}
                 aria-required={this.required ? 'true' : undefined}
                 aria-invalid={this.invalidState ? 'true' : 'false'}
@@ -243,7 +258,7 @@ export class EonDateRangeBox {
                 placeholder={this.endPlaceholder || undefined}
                 disabled={this.disabled}
                 readOnly={this.readOnly}
-                aria-labelledby={this.label ? `${this.rangeId}-label` : undefined}
+                aria-label={[this.label, this.endLabel].filter(Boolean).join(' ')}
                 aria-describedby={this.descriptionId}
                 aria-required={this.required ? 'true' : undefined}
                 aria-invalid={this.invalidState ? 'true' : 'false'}

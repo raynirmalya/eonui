@@ -1,12 +1,34 @@
-import { Component, Event, EventEmitter, h, Host, Prop, State, Watch } from '@stencil/core';
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Event, EventEmitter, h, Host, Prop, State, Watch } from '@stencil/core';
 import { createId } from '@eonui/utils';
 
 @Component({
   tag: 'eon-date-box',
-  styleUrl: 'date-box.scss',
+  styleUrls: ['date-box.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonDateBox {
+  @AttachInternals() internals!: ElementInternals;
+  @Prop({ reflect: true }) name = '';
+  private initialField?: ReturnType<EonDateBox['fieldSnapshot']>;
+  private fieldSnapshot() { return { value: this.value }; }
+  formResetCallback() {
+    if (this.initialField) Object.assign(this, this.initialField);
+    this.syncSubmission();
+  }
+  private syncSubmission() {
+    this.initialField ??= this.fieldSnapshot();
+    const minDate = this.min ? new Date(this.min).getTime() : null;
+    const maxDate = this.max ? new Date(this.max).getTime() : null;
+    const valueDate = this.value ? new Date(this.value).getTime() : null;
+    const isInvalid = valueDate && (
+      (minDate && valueDate < minDate) ||
+      (maxDate && valueDate > maxDate)
+    );
+    syncField(this.internals, this, [this.value], isInvalid ? 'Choose a date within the permitted range.' : '');
+  }
+  componentDidRender() { this.syncSubmission(); }
   @Prop() label = '';
   @Prop() type: 'date' | 'time' | 'datetime-local' = 'date';
   @Prop({ mutable: true }) value = '';

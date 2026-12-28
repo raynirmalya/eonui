@@ -1,13 +1,29 @@
-import { Component, Event, EventEmitter, h, Host, Prop } from '@stencil/core';
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Event, EventEmitter, h, Host, Prop } from '@stencil/core';
 import { createId } from '@eonui/utils';
 import { parseOptions } from '../shared/helpers';
 
 @Component({
   tag: 'eon-select',
-  styleUrl: 'select.scss',
+  styleUrls: ['select.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonSelect {
+  @AttachInternals() internals!: ElementInternals;
+  @Prop({ reflect: true }) name = '';
+  @Prop() placeholder = '';
+  private initialField?: ReturnType<EonSelect['fieldSnapshot']>;
+  private fieldSnapshot() { return { value: this.value }; }
+  formResetCallback() {
+    if (this.initialField) Object.assign(this, this.initialField);
+    this.syncSubmission();
+  }
+  private syncSubmission() {
+    this.initialField ??= this.fieldSnapshot();
+    syncField(this.internals, this, [this.value || (this.placeholder ? '' : parseOptions(this.options)[0] || '')]);
+  }
+  componentDidRender() { this.syncSubmission(); }
   @Prop() label = '';
   @Prop({ mutable: true }) value = '';
   @Prop() options = '';
@@ -44,6 +60,7 @@ export class EonSelect {
             aria-invalid={this.invalid || this.errorText ? 'true' : 'false'}
             onChange={this.onChange}
           >
+            {this.placeholder ? <option value="" disabled selected={!this.value}>{this.placeholder}</option> : null}
             {items.map((item) => (
               <option value={item} selected={item === this.value}>
                 {item}

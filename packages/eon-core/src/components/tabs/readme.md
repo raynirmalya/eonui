@@ -12,6 +12,13 @@
 | `labels` | `labels`  |             | `string` | `''`    |
 
 
+## Slots
+
+| Slot | Description      |
+| ---- | ---------------- |
+|      | The default slot |
+
+
 ## Shadow Parts
 
 | Part      | Description |

@@ -1,7 +1,11 @@
-import { Component, Event, EventEmitter, h, Host, Prop, State } from '@stencil/core';
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Event, EventEmitter, h, Host, Prop, State } from '@stencil/core';
 import { createId } from '@eonui/utils';
 
+export type FileTransport = (file: File, signal: AbortSignal, progress: (percentage: number) => void) => Promise<void>;
+
 interface UploadItem {
+  file: File;
   id: string;
   name: string;
   size: string;
@@ -11,10 +15,18 @@ interface UploadItem {
 
 @Component({
   tag: 'eon-file-uploader',
-  styleUrl: 'file-uploader.scss',
+  styleUrls: ['file-uploader.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonFileUploader {
+  @AttachInternals() internals!: ElementInternals;
+  @Prop({ reflect: true }) name = '';
+  formResetCallback() { this.clearAll(); this.syncSubmission(); }
+  private syncSubmission() {
+    syncField(this.internals, this, this.files.map(item => item.file));
+  }
+  componentDidRender() { this.syncSubmission(); }
   @Prop() label = '';
   @Prop() accept = '';
   @Prop() multiple = false;
@@ -45,35 +57,34 @@ export class EonFileUploader {
 
   private inputId = createId('eon-file-uploader');
   private inputEl?: HTMLInputElement;
-  private timers = new Map<string, number>();
+  /** Set a transport in JavaScript to opt into actual transfers. */
+  @Prop() uploadFile?: FileTransport;
+  private transfers = new Map<string, AbortController>();
 
   disconnectedCallback() {
-    this.clearTimers();
+    this.abortTransfers();
   }
 
   private fileSizeLabel(size: number): string {
-    if (size >= 1024 * 1024) {
-      return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+    if (size >= 1000 * 1000) {
+      return `${(size / (1000 * 1000)).toFixed(1)} MB`;
     }
 
-    if (size >= 1024) {
-      return `${Math.round(size / 1024)} KB`;
+    if (size >= 1000) {
+      return `${Math.round(size / 1000)} KB`;
     }
 
     return `${size} B`;
   }
 
-  private clearTimers() {
-    this.timers.forEach((timer) => clearInterval(timer));
-    this.timers.clear();
+  private abortTransfers() {
+    for (const task of this.transfers.values()) task.abort();
+    this.transfers.clear();
   }
 
-  private clearTimer(id: string) {
-    const timer = this.timers.get(id);
-    if (timer) {
-      clearInterval(timer);
-      this.timers.delete(id);
-    }
+  private abortTransfer(id: string) {
+    this.transfers.get(id)?.abort();
+    this.transfers.delete(id);
   }
 
   private clearInputValue() {
@@ -115,10 +126,11 @@ export class EonFileUploader {
   private createUploadItem(file: File, index: number): UploadItem {
     return {
       id: `${file.name}-${file.lastModified}-${file.size}-${Date.now()}-${index}`,
+      file,
       name: file.name,
       size: this.fileSizeLabel(file.size),
       progress: 0,
-      status: this.uploadMode === 'instant' ? 'uploading' : 'selected'
+      status: 'selected'
     };
   }
 
@@ -147,9 +159,9 @@ export class EonFileUploader {
       return;
     }
 
-    this.clearInputValue();
-
+    if (this.disabled) return;
     let acceptedFiles = Array.from(fileList);
+    this.clearInputValue();
     const currentFiles = this.multiple ? [...this.files] : [];
     let rejectionMessage = '';
 
@@ -198,6 +210,7 @@ export class EonFileUploader {
       return;
     }
 
+    if (!this.multiple) this.abortTransfers();
     this.files = this.multiple ? [...currentFiles, ...nextFiles] : nextFiles;
     this.validationMessage = rejectionMessage;
     this.runtimeMessage = rejectionMessage
@@ -205,52 +218,48 @@ export class EonFileUploader {
       : this.describeSelection(nextFiles.length, this.uploadMode === 'instant' ? 'accepted' : 'selected');
     this.eonChange.emit({ files: this.files.map((file) => file.name) });
 
-    if (this.uploadMode === 'instant') {
-      nextFiles.forEach((file) => this.simulateUpload(file.id));
+    if (this.uploadMode === 'instant' && this.uploadFile) this.uploadAll();
+  }
+
+  private async upload(id: string) {
+    const item = this.files.find(file => file.id === id);
+    if (!item || !this.uploadFile) return;
+    const controller = new AbortController();
+    this.transfers.set(id, controller);
+    const update = (progress: number, status: UploadItem['status']) => {
+      if (controller.signal.aborted) return;
+      this.files = this.files.map(f => f.id === id ? {...f, progress, status} : f);
+    };
+    try {
+      await this.uploadFile(item.file, controller.signal, percent => {
+        if (Number.isFinite(percent) && this.transfers.get(id) === controller)
+          update(Math.max(0, Math.min(99, Math.round(percent))), 'uploading');
+      });
+      if (controller.signal.aborted) return;
+      update(100, 'uploaded');
+      if (this.files.every(f => f.status === 'uploaded')) {
+        this.runtimeMessage = this.describeSelection(this.files.length, 'uploaded');
+        this.eonUpload.emit({files: this.files.map(f => f.name)});
+      }
+    } catch {
+      if (!controller.signal.aborted) {
+        update(0, 'error');
+        this.runtimeMessage = 'Upload failed. Retry or remove the file.';
+      }
+    } finally {
+      this.transfers.delete(id);
     }
   }
 
-  private simulateUpload(id: string) {
-    this.clearTimer(id);
-
-    const timer = window.setInterval(() => {
-      const item = this.files.find((file) => file.id === id);
-      if (!item) {
-        this.clearTimer(id);
-        return;
-      }
-
-      const nextProgress = Math.min(item.progress + 20, 100);
-      this.files = this.files.map((file) =>
-        file.id === id
-          ? {
-              ...file,
-              progress: nextProgress,
-              status: nextProgress >= 100 ? 'uploaded' : 'uploading'
-            }
-          : file
-      );
-
-      if (nextProgress >= 100) {
-        this.clearTimer(id);
-        if (this.files.every((file) => file.status === 'uploaded')) {
-          this.runtimeMessage = this.describeSelection(this.files.length, 'uploaded');
-          this.eonUpload.emit({ files: this.files.map((file) => file.name) });
-        }
-      }
-    }, 180);
-
-    this.timers.set(id, timer);
-  }
-
   private removeFile(id: string) {
-    this.clearTimer(id);
+    this.abortTransfer(id);
     this.files = this.files.filter((file) => file.id !== id);
     this.runtimeMessage = this.files.length ? `${this.files.length} file${this.files.length === 1 ? '' : 's'} remaining.` : 'All files cleared.';
     this.eonChange.emit({ files: this.files.map((file) => file.name) });
   }
 
   private uploadAll() {
+    if (!this.uploadFile || this.disabled) return;
     const pendingIds = this.files.filter((file) => file.status === 'selected' || file.status === 'error').map((file) => file.id);
     if (!pendingIds.length) {
       return;
@@ -266,11 +275,11 @@ export class EonFileUploader {
         : file
     );
     this.runtimeMessage = `Uploading ${pendingIds.length} file${pendingIds.length === 1 ? '' : 's'}.`;
-    pendingIds.forEach((id) => this.simulateUpload(id));
+    pendingIds.forEach((id) => void this.upload(id));
   }
 
   private clearAll() {
-    this.clearTimers();
+    this.abortTransfers();
     this.files = [];
     this.validationMessage = '';
     this.runtimeMessage = 'All selected files were removed.';
@@ -279,7 +288,7 @@ export class EonFileUploader {
   }
 
   render() {
-    const hasSelectedFiles = this.files.some((file) => file.status === 'selected');
+    const hasSelectedFiles = this.files.some((file) => file.status === 'selected' || file.status === 'error');
     const hasFiles = this.files.length > 0;
     const errorMessage =
       this.invalid && this.errorText
@@ -359,7 +368,7 @@ export class EonFileUploader {
                   </div>
                   <div class="status-row">
                     <span class={`status ${file.status}`}>{this.statusLabel(file.status)}</span>
-                    <button type="button" class="button secondary" onClick={() => this.removeFile(file.id)}>
+                    <button type="button" class="button secondary" disabled={this.disabled} onClick={() => this.removeFile(file.id)}>
                       Remove
                     </button>
                   </div>
@@ -369,12 +378,12 @@ export class EonFileUploader {
           ) : null}
           {hasFiles ? (
             <div class="actions">
-              {this.uploadMode === 'manual' ? (
-                <button type="button" class="button primary" part="upload-button" disabled={!hasSelectedFiles} onClick={() => this.uploadAll()}>
+              {this.uploadFile && (this.uploadMode === 'manual' || this.files.some(f => f.status === 'error')) ? (
+                <button type="button" class="button primary" part="upload-button" disabled={!hasSelectedFiles || this.disabled} onClick={() => this.uploadAll()}>
                   {this.uploadButtonText}
                 </button>
               ) : null}
-              <button type="button" class="button secondary" onClick={() => this.clearAll()}>
+              <button type="button" class="button secondary" disabled={this.disabled} onClick={() => this.clearAll()}>
                 {this.clearButtonText}
               </button>
             </div>

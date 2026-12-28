@@ -1,16 +1,33 @@
-import { Component, Event, EventEmitter, h, Host, Prop, State } from '@stencil/core';
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Event, EventEmitter, h, Host, Prop, State } from '@stencil/core';
 import { createId } from '@eonui/utils';
 
 @Component({
   tag: 'eon-input',
-  styleUrl: 'input.scss',
+  styleUrls: ['input.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonInput {
+  @AttachInternals() internals!: ElementInternals;
+  private formInput?: HTMLInputElement;
+  private initialField?: ReturnType<EonInput['fieldSnapshot']>;
+  private fieldSnapshot() { return { value: this.value }; }
+  formResetCallback() {
+    if (this.initialField) Object.assign(this, this.initialField);
+    this.passwordVisible=false;
+    if(this.formInput)this.formInput.value=this.value;
+    this.syncSubmission();
+  }
+  private syncSubmission() {
+    this.initialField ??= this.fieldSnapshot();
+    syncField(this.internals, this, [this.value], this.formInput?.validationMessage || '');
+  }
+  componentDidRender() { this.syncSubmission(); }
   @Prop() label = '';
   @Prop({ mutable: true }) value = '';
   @Prop() placeholder = '';
-  @Prop() name = '';
+  @Prop({ reflect: true }) name = '';
   @Prop() type: 'text' | 'email' | 'password' | 'search' = 'text';
   @Prop() helpText = '';
   @Prop() errorText = '';
@@ -20,6 +37,9 @@ export class EonInput {
   @Prop() invalid = false;
   @Prop() showClearButton = false;
   @Prop() showRevealButton = false;
+  @Prop() autocomplete = '';
+  @Prop() pattern?: string;
+  @Prop() minLength?: number;
   @Prop() maxLength?: number;
   @Prop() showCount = false;
 
@@ -33,6 +53,7 @@ export class EonInput {
 
   private onInput = (event: Event) => {
     this.value = (event.target as HTMLInputElement).value;
+    this.syncSubmission();
     this.eonInput.emit({ value: this.value });
   };
 
@@ -42,6 +63,8 @@ export class EonInput {
     }
 
     this.value = '';
+    if(this.formInput){ this.formInput.value=''; this.formInput.focus(); }
+    this.syncSubmission();
     this.eonInput.emit({ value: this.value });
   };
 
@@ -61,9 +84,10 @@ export class EonInput {
     return (
       <Host>
         <label part="label">
-          {this.label ? <span class="label" id={`${this.inputId}-label`}>{this.label}</span> : null}
+          {this.label ? <span class="label" id={`${this.inputId}-label`}>{this.label}{this.required ? <span aria-hidden="true"> *</span> : null}</span> : null}
           <div class={{ field: true, 'has-actions': showActions }} part="base">
             <input
+              ref={el => (this.formInput = el)}
               id={this.inputId}
               part="control"
               name={this.name}
@@ -73,6 +97,9 @@ export class EonInput {
               disabled={this.disabled}
               readOnly={this.readOnly}
               required={this.required}
+              autoComplete={this.autocomplete || undefined}
+              minLength={this.minLength}
+              pattern={this.pattern}
               maxLength={this.maxLength}
               aria-labelledby={this.label ? `${this.inputId}-label` : undefined}
               aria-describedby={describedBy || undefined}
@@ -83,7 +110,7 @@ export class EonInput {
               <div class="actions" part="actions">
                 {canShowClear ? (
                   <button type="button" class="action-button" part="clear-button" aria-label="Clear value" onClick={this.clearValue}>
-                    x
+                    ×
                   </button>
                 ) : null}
                 {canShowReveal ? (

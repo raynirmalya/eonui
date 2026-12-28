@@ -13,6 +13,14 @@
 | `heading`     | `heading`     |             | `string` | `''`    |
 
 
+## Slots
+
+| Slot        | Description |
+| ----------- | ----------- |
+| `"actions"` |             |
+| `"visual"`  |             |
+
+
 ## Shadow Parts
 
 | Part            | Description |

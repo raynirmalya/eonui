@@ -1,4 +1,5 @@
-import { Component, Element, Event, EventEmitter, h, Host, Prop, State } from '@stencil/core';
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Element, Event, EventEmitter, h, Host, Prop, State } from '@stencil/core';
 import { renderChevronIcon } from '../shared/icons';
 import { createOutsidePointerHandler } from '@eonui/a11y';
 import { createId } from '@eonui/utils';
@@ -22,10 +23,23 @@ function filterTree(nodes: PathOptionNode[], query: string): PathOptionNode[] {
 
 @Component({
   tag: 'eon-drop-down-box',
-  styleUrl: 'drop-down-box.scss',
+  styleUrls: ['drop-down-box.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonDropDownBox {
+  @AttachInternals() internals!: ElementInternals;
+  @Prop({ reflect: true }) name = '';
+  private initialField?: ReturnType<EonDropDownBox['fieldSnapshot']>;
+  private fieldSnapshot() { return { value: this.value }; }
+  formResetCallback() {
+    if (this.initialField) Object.assign(this, this.initialField);
+    this.syncSubmission();
+  }
+  private syncSubmission() {
+    this.initialField ??= this.fieldSnapshot();
+    syncField(this.internals, this, this.value.split(',').filter(Boolean));
+  }
   @Element() host!: HTMLElement;
   @Prop() label = '';
   @Prop() items = '';
@@ -86,6 +100,7 @@ export class EonDropDownBox {
   }
 
   componentDidRender() {
+    this.syncSubmission();
     if (this.opened && this.searchEnabled && this.searchInput && document.activeElement !== this.searchInput) {
       this.searchInput.focus();
       this.searchInput.select();
@@ -268,6 +283,7 @@ export class EonDropDownBox {
       this.moveActive(-1);
     } else if (event.key === 'Enter') {
       if (!this.opened) {
+        event.preventDefault();
         this.setOpened(true);
         return;
       }
@@ -330,10 +346,7 @@ export class EonDropDownBox {
       <Host>
         <div class="field" part="base">
           {this.label ? <span class="label" id={this.labelId}>{this.label}</span> : null}
-          <button
-            id={this.inputId}
-            type="button"
-            class={{
+          <div class={{
               control: true,
               open: this.opened,
               invalid: isInvalid,
@@ -341,11 +354,14 @@ export class EonDropDownBox {
               disabled: this.disabled
             }}
             part="control"
+             >
+            <button class="field-trigger" id={this.inputId}
+            type="button"
             disabled={this.disabled}
             aria-expanded={String(this.opened)}
             aria-haspopup="listbox"
             aria-controls={this.listboxId}
-            aria-labelledby={this.label ? this.labelId : undefined}
+            aria-label={[this.label, (this.displayValue) || this.placeholder || 'Choose options'].filter(Boolean).join(' ')}
             aria-describedby={describedBy || undefined}
             aria-invalid={isInvalid ? 'true' : 'false'}
             aria-readonly={this.readOnly ? 'true' : undefined}
@@ -356,14 +372,14 @@ export class EonDropDownBox {
               }
             }}
             onKeyDown={(event: KeyboardEvent) => this.onKeyDown(event)}
-          >
+          ></button>
             <span class={{ value: true, placeholder: !this.displayValue }}>{this.displayValue || this.placeholder}</span>
             <span class="icons">
               {this.showClearButton && this.selectedValues.length && !this.readOnly ? (
                 <span
-                  class="icon clear"
+                  class="icon clear" aria-label="Clear selection"
                   role="button"
-                  tabindex={0}
+                  tabindex={this.disabled?-1:0}
                   onClick={(event) => {
                     event.stopPropagation();
                     this.clearAll();
@@ -381,7 +397,7 @@ export class EonDropDownBox {
               ) : null}
               {this.showDropDownButton ? <span class="icon chevron" aria-hidden="true">{renderChevronIcon()}</span> : null}
             </span>
-          </button>
+          </div>
           {this.helpText ? <div id={this.helpTextId} part="help-text" class="help-text">{this.helpText}</div> : null}
           {this.errorText ? <div id={this.errorTextId} part="error-text" class="error-text">{this.errorText}</div> : null}
         </div>
@@ -391,7 +407,7 @@ export class EonDropDownBox {
               <input
                 class="search"
                 type="search"
-                placeholder={this.searchPlaceholder}
+                aria-label={this.searchPlaceholder || "Search options"} placeholder={this.searchPlaceholder}
                 value={this.query}
                 ref={(element) => (this.searchInput = element as HTMLInputElement)}
                 onInput={(event) => {

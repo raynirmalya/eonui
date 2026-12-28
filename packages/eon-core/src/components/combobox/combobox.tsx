@@ -1,4 +1,5 @@
-import { Component, Element, Event, EventEmitter, h, Host, Prop, State, Watch } from '@stencil/core';
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Element, Event, EventEmitter, h, Host, Prop, State, Watch } from '@stencil/core';
 import { renderChevronIcon, renderCloseIcon } from '../shared/icons';
 import { createOutsidePointerHandler } from '@eonui/a11y';
 import { createId } from '@eonui/utils';
@@ -6,10 +7,24 @@ import { filterLabeledOptions, parseLabeledOptions, type LabeledOption, type Eon
 
 @Component({
   tag: 'eon-combobox',
-  styleUrl: 'combobox.scss',
+  styleUrls: ['combobox.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonCombobox {
+  @AttachInternals() internals!: ElementInternals;
+  @Prop({ reflect: true }) name = '';
+  private initialField?: ReturnType<EonCombobox['fieldSnapshot']>;
+  private fieldSnapshot() { return { value: this.value }; }
+  formResetCallback() {
+    if (this.initialField) Object.assign(this, this.initialField);
+    this.syncSubmission();
+  }
+  private syncSubmission() {
+    this.initialField ??= this.fieldSnapshot();
+    syncField(this.internals, this, [this.value]);
+  }
+  componentDidRender() { this.syncSubmission(); }
   @Element() host!: HTMLElement;
   @Prop() label = '';
   @Prop() placeholder = 'Select an option';
@@ -312,7 +327,7 @@ export class EonCombobox {
               ) : null}
             </div>
           </div>
-          <div class={{ listbox: true, open: this.opened }} id={this.listboxId} part="listbox" role="listbox" aria-hidden={this.opened ? 'false' : 'true'} hidden={!this.opened}>
+          <div class={{ listbox: true, open: this.opened }} id={this.listboxId} part="listbox" role="listbox" aria-label={this.label || 'Suggestions'} aria-hidden={this.opened ? 'false' : 'true'} hidden={!this.opened}>
             {filtered.map((option, index) => (
               <button
                 type="button"

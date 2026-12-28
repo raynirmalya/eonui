@@ -1,16 +1,30 @@
-import { Component, Element, Event, EventEmitter, h, Host, Prop } from '@stencil/core';
+import { syncField } from '../shared/form';
+import { AttachInternals, Component, Element, Event, EventEmitter, h, Host, Prop } from '@stencil/core';
 import { createId } from '@eonui/utils';
 
 @Component({
   tag: 'eon-checkbox',
-  styleUrl: 'checkbox.scss',
+  styleUrls: ['checkbox.scss', '../shared/field.css'],
+  formAssociated: true,
   shadow: true
 })
 export class EonCheckbox {
+  @AttachInternals() internals!: ElementInternals;
+  private initialField?: ReturnType<EonCheckbox['fieldSnapshot']>;
+  private fieldSnapshot() { return { checked: this.checked, indeterminate: this.indeterminate }; }
+  formResetCallback() {
+    if (this.initialField) Object.assign(this, this.initialField);
+    this.syncSubmission();
+  }
+  private syncSubmission() {
+    this.initialField ??= this.fieldSnapshot();
+    syncField(this.internals, this, this.checked && !this.indeterminate ? [this.value] : []);
+  }
   @Element() host!: HTMLElement;
+  @Prop() value = 'on';
   @Prop() label = '';
   @Prop({ mutable: true, reflect: true }) checked = false;
-  @Prop() name = '';
+  @Prop({ reflect: true }) name = '';
   @Prop() disabled = false;
   @Prop() readOnly = false;
   @Prop() required = false;
@@ -31,6 +45,7 @@ export class EonCheckbox {
   }
 
   componentDidRender() {
+    this.syncSubmission();
     this.syncInputState();
   }
 
